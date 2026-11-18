@@ -1,37 +1,431 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8"><title>Data Produk</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Produk - Sistem POS Material</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS untuk Ekspor Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
-<body class="bg-gray-100 flex h-screen">
-    <aside class="w-64 bg-slate-800 text-white p-5 space-y-2">
-        <h2 class="text-lg font-bold mb-6">POS Material</h2>
-        <a href="/transaksi" class="block p-3 rounded hover:bg-slate-700">Transaksi Kasir</a>
-        <a href="/produk" class="block p-3 rounded bg-amber-600 font-bold">Data Produk</a>
-        <a href="/laporan-produk" class="block p-3 rounded hover:bg-slate-700">Report Produk</a>
-        <a href="/laporan-transaksi" class="block p-3 rounded hover:bg-slate-700">Report Transaksi</a>
-        <a href="/" class="block p-3 rounded bg-red-600 mt-10">Logout</a>
+<body class="bg-gray-100 font-sans flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR UTAMA (Sesuai gaya Toko Bangunan) -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl">
+        <div>
+            <!-- Logo Brand -->
+            <div class="p-5 text-xl font-bold border-b border-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-warehouse text-amber-500"></i> TOKO BANGUNAN
+            </div>
+            
+            <!-- Menu Navigasi -->
+            <nav class="p-4 space-y-1.5 text-sm">
+                <div class="pt-2 pb-1 text-xs uppercase text-slate-400 font-bold">Menu Utama</div>
+                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-house w-5"></i> Dashboard
+                </a>
+
+                <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Data Master</div>
+                <a href="/user" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-users w-5"></i> Data User
+                </a>
+                <a href="/produk" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white font-medium shadow-lg shadow-blue-600/30 transition">
+                    <i class="fa-solid fa-box w-5"></i> Data Produk
+                </a>
+
+                <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Transaksi & Kasir</div>
+                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-cash-register w-5"></i> Data Transaksi
+                </a>
+                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-list-check w-5"></i> Data Penjualan (Detail)
+                </a>
+
+                <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Laporan & Ekspor</div>
+                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-file-excel w-5"></i> Laporan User
+                </a>
+                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-file-excel w-5"></i> Laporan Produk
+                </a>
+                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-file-excel w-5"></i> Laporan Transaksi
+                </a>
+                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <i class="fa-solid fa-file-excel w-5"></i> Laporan Penjualan
+                </a>
+            </nav>
+        </div>
+
+        <!-- Tombol Logout di Bawah -->
+        <div class="p-4 border-t border-slate-800">
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 py-2.5 rounded-xl font-bold transition text-sm">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </div>
     </aside>
-    <main class="flex-1 p-6">
-        <h1 class="text-2xl font-bold mb-4">Manajemen Data Produk Material</h1>
-        <div class="bg-white rounded-xl shadow overflow-hidden">
-            <table class="w-full text-left border-collapse">
-                <thead class="bg-gray-200 text-sm">
-                    <tr><th class="p-3">Barcode</th><th class="p-3">Nama Produk</th><th class="p-3">Satuan</th><th class="p-3">Harga Jual</th><th class="p-3">Stok</th></tr>
-                </thead>
-                <tbody id="tbl-produk" class="text-sm divide-y"></tbody>
-            </table>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        
+        <!-- Header Atas -->
+        <header class="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center shadow-xs">
+            <h1 class="text-xl font-bold text-gray-800">PRODUK</h1>
+            <div class="flex items-center gap-6">
+                <div class="text-sm text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full font-medium">
+                    <i class="fa-solid fa-store text-amber-600 mr-1"></i> Toko Bangunan
+                </div>
+                <div class="flex items-center gap-3 border-l pl-6 border-gray-200">
+                    <div class="w-9 h-9 bg-slate-200 rounded-full flex items-center justify-center font-bold text-gray-700">A</div>
+                    <span class="text-sm font-semibold text-gray-700">admin <i class="fa-solid fa-chevron-down text-xs ml-1 text-gray-400"></i></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Area Scrollable Konten -->
+        <div class="flex-1 p-8 overflow-y-auto space-y-6">
+
+            <!-- Title & Tombol Tambah Produk -->
+            <div class="flex justify-between items-start bg-white p-6 rounded-2xl shadow-xs border border-gray-200">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Data Produk</h2>
+                    <p class="text-sm text-gray-500 mt-0.5">Kelola data produk barang material bangunan yang dijual di toko</p>
+                </div>
+                <button onclick="openProdukModal('create')" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-lg shadow-blue-600/20 transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Tambah Produk
+                </button>
+            </div>
+
+            <!-- Bar Filter & Pencarian -->
+            <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-200 flex flex-wrap gap-4 items-center justify-between">
+                <div class="flex items-center gap-3 flex-1 min-w-[280px]">
+                    <div class="relative w-full">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fa-solid fa-search"></i></span>
+                        <input type="text" id="search-input" onkeyup="filterProduk()" placeholder="Cari nama produk, barcode atau satuan..." class="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="fetchProdukData()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-medium text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate"></i> Refresh
+                    </button>
+                    <button onclick="exportToExcel('table-produk', 'Laporan_Data_Produk.xlsx')" class="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl font-medium text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel"></i> Export Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kartu Statistik Ringkasan -->
+            <div class="grid grid-cols-4 gap-5">
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-4">
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-box"></i></div>
+                    <div>
+                        <h4 class="text-2xl font-bold text-gray-800" id="stat-total">0</h4>
+                        <p class="text-xs text-gray-500 font-medium mt-0.5">Total Produk</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-4">
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-tag"></i></div>
+                    <div>
+                        <h4 class="text-2xl font-bold text-gray-800" id="stat-aktif">0</h4>
+                        <p class="text-xs text-gray-500 font-medium mt-0.5">Produk Aktif (Stok > 0)</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-4">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div>
+                        <h4 class="text-2xl font-bold text-gray-800" id="stat-nonaktif">0</h4>
+                        <p class="text-xs text-gray-500 font-medium mt-0.5">Stok Habis (0)</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-4">
+                    <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-wallet"></i></div>
+                    <div>
+                        <h4 class="text-2xl font-bold text-gray-800" id="stat-nilai">Rp 0</h4>
+                        <p class="text-xs text-gray-500 font-medium mt-0.5">Total Nilai Stok</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Data Produk -->
+            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
+                <table id="table-produk" class="w-full text-left border-collapse">
+                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold border-b border-gray-200">
+                        <tr>
+                            <th class="p-4 w-16 text-center">No</th>
+                            <th class="p-4 w-20 text-center">Foto</th>
+                            <th class="p-4">Barcode / Kode</th>
+                            <th class="p-4">Nama Produk</th>
+                            <th class="p-4">Satuan</th>
+                            <th class="p-4">Harga Jual</th>
+                            <th class="p-4">Stok</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4 text-center w-36">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-produk-body" class="text-sm divide-y divide-gray-100 text-gray-700">
+                        <!-- Data dimuat secara dinamis via API backend -->
+                    </tbody>
+                </table>
+            </div>
+
         </div>
     </main>
+
+    <!-- MODAL POPUP FORM PRODUK (CREATE, EDIT, VIEW) -->
+    <div id="modal-produk" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 id="modal-title" class="font-bold text-lg">Tambah Produk Baru</h3>
+                <button onclick="closeProdukModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-produk" onsubmit="saveProduk(event)" class="p-6 space-y-4">
+                <input type="hidden" id="produk-id">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Barcode</label>
+                        <input type="text" id="produk-barcode" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Contoh: SMC-50KG">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Kategori ID</label>
+                        <input type="number" id="produk-kategori-id" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="ID Kategori (Opsional)">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Nama Produk</label>
+                    <input type="text" id="produk-nama" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Contoh: Semen Gresik 50kg">
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Satuan</label>
+                        <input type="text" id="produk-satuan" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Sak / Pcs / Meter">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Harga Jual (Rp)</label>
+                        <input type="number" step="0.01" id="produk-harga" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="0">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Stok Awal</label>
+                        <input type="number" id="produk-stok" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="0">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">URL Gambar (Opsional)</label>
+                    <input type="text" id="produk-gambar" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="https://...">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeProdukModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm rounded-xl transition">Batal</button>
+                    <button type="submit" id="btn-submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-blue-600/20 transition">Simpan Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT FRONTEND & INTEGRASI API GOLANG -->
     <script>
-        fetch('/api/produk').then(res => res.json()).then(data => {
+        let listProduk = [];
+
+        function logout() {
+            window.location.href = '/login';
+        }
+
+        // Ambil data produk dari backend API Go (/api/produk)
+        async function fetchProdukData() {
+            try {
+                let res = await fetch('/api/produk');
+                if (res.ok) {
+                    let data = await res.json();
+                    // Pemetaan atribut sesuai dengan model Go (ProdukID, Barcode, NamaProduk, Satuan, HargaJual, Stok, dll)
+                    listProduk = data.map(p => ({
+                        produk_id: p.produk_id,
+                        kategori_id: p.kategori_id,
+                        barcode: p.barcode || '-',
+                        nama_produk: p.nama_produk,
+                        satuan: p.satuan,
+                        harga_jual: p.harga_jual,
+                        stok: p.stok,
+                        gambar_url: p.gambar_url,
+                        status: p.stok > 0 ? 'Aktif' : 'Nonaktif'
+                    }));
+                    renderTable(listProduk);
+                    updateStats();
+                }
+            } catch (err) {
+                console.error("Gagal memuat data produk:", err);
+            }
+        }
+
+        // Render tabel data produk
+        function renderTable(data) {
             let html = '';
-            data.forEach(p => {
-                html += `<tr><td class="p-3 font-mono">${p.barcode || '-'}</td><td class="p-3 font-bold">${p.nama_produk}</td><td class="p-3">${p.satuan}</td><td class="p-3">Rp ${p.harga_jual.toLocaleString()}</td><td class="p-3">${p.stok}</td></tr>`;
+            data.forEach((p, index) => {
+                let badgeStatus = p.status === 'Aktif' 
+                    ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-600"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif</span>`
+                    : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-600"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Habis</span>`;
+
+                let imgContent = p.gambar_url 
+                    ? `<img src="${p.gambar_url}" class="w-10 h-10 object-cover rounded-lg mx-auto" onerror="this.onerror=null;this.src='https://placehold.co/40?text=Img';">` 
+                    : `<div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center mx-auto text-blue-500"><i class="fa-solid fa-box"></i></div>`;
+
+                html += `<tr>
+                    <td class="p-4 text-center font-medium text-gray-400">${index + 1}</td>
+                    <td class="p-4 text-center">${imgContent}</td>
+                    <td class="p-4 font-mono font-medium text-gray-600">${p.barcode}</td>
+                    <td class="p-4 font-semibold text-gray-800">${p.nama_produk}</td>
+                    <td class="p-4">${p.satuan}</td>
+                    <td class="p-4 font-medium">Rp ${p.harga_jual.toLocaleString()}</td>
+                    <td class="p-4 font-semibold text-gray-800">${p.stok}</td>
+                    <td class="p-4">${badgeStatus}</td>
+                    <td class="p-4 text-center space-x-1">
+                        <button onclick="openProdukModal('edit', ${p.produk_id})" class="w-8 h-8 bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white rounded-lg transition" title="Edit"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button onclick="deleteProduk(${p.produk_id})" class="w-8 h-8 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-lg transition" title="Hapus"><i class="fa-solid fa-trash text-xs"></i></button>
+                        <button onclick="openProdukModal('view', ${p.produk_id})" class="w-8 h-8 bg-gray-100 hover:bg-gray-600 text-gray-600 hover:text-white rounded-lg transition" title="Lihat Detail"><i class="fa-solid fa-eye text-xs"></i></button>
+                    </td>
+                </tr>`;
             });
-            document.getElementById('tbl-produk').innerHTML = html;
-        });
+            document.getElementById('table-produk-body').innerHTML = html;
+        }
+
+        // Kalkulasi statistik atas
+        function updateStats() {
+            let total = listProduk.length;
+            let aktif = listProduk.filter(p => p.stok > 0).length;
+            let nonaktif = total - aktif;
+            let totalNilaiStok = listProduk.reduce((acc, curr) => acc + (curr.harga_jual * curr.stok), 0);
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-aktif').innerText = aktif;
+            document.getElementById('stat-nonaktif').innerText = nonaktif;
+            document.getElementById('stat-nilai').innerText = 'Rp ' + totalNilaiStok.toLocaleString();
+        }
+
+        // Filter pencarian tabel secara real-time
+        function filterProduk() {
+            let keyword = document.getElementById('search-input').value.toLowerCase();
+            let filtered = listProduk.filter(p => 
+                p.nama_produk.toLowerCase().includes(keyword) || 
+                p.barcode.toLowerCase().includes(keyword) || 
+                p.satuan.toLowerCase().includes(keyword)
+            );
+            renderTable(filtered);
+        }
+
+        // Modal Handler (Create, Edit, View)
+        function openProdukModal(mode, id = null) {
+            const modal = document.getElementById('modal-produk');
+            const title = document.getElementById('modal-title');
+            const btnSubmit = document.getElementById('btn-submit');
+            const form = document.getElementById('form-produk');
+            
+            form.reset();
+            document.getElementById('produk-id').value = '';
+            Array.from(form.elements).forEach(el => el.disabled = false);
+            btnSubmit.classList.remove('hidden');
+
+            if (mode === 'create') {
+                title.innerText = 'Tambah Produk Baru';
+            } else {
+                let prod = listProduk.find(p => p.produk_id === id);
+                if (prod) {
+                    document.getElementById('produk-id').value = prod.produk_id;
+                    document.getElementById('produk-barcode').value = prod.barcode !== '-' ? prod.barcode : '';
+                    document.getElementById('produk-kategori-id').value = prod.kategori_id || '';
+                    document.getElementById('produk-nama').value = prod.nama_produk;
+                    document.getElementById('produk-satuan').value = prod.satuan;
+                    document.getElementById('produk-harga').value = prod.harga_jual;
+                    document.getElementById('produk-stok').value = prod.stok;
+                    document.getElementById('produk-gambar').value = prod.gambar_url || '';
+                }
+
+                if (mode === 'edit') {
+                    title.innerText = 'Edit Data Produk';
+                } else if (mode === 'view') {
+                    title.innerText = 'Detail Informasi Produk';
+                    Array.from(form.elements).forEach(el => el.disabled = true);
+                    btnSubmit.classList.add('hidden');
+                }
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeProdukModal() {
+            document.getElementById('modal-produk').classList.add('hidden');
+        }
+
+        // Simpan Data (Create & Update via Backend API)
+        async function saveProduk(e) {
+            e.preventDefault();
+            let id = document.getElementById('produk-id').value;
+            let barcodeVal = document.getElementById('produk-barcode').value.trim();
+            let katIdVal = document.getElementById('produk-kategori-id').value;
+            let gambarVal = document.getElementById('produk-gambar').value.trim();
+
+            let payload = {
+                barcode: barcodeVal !== "" ? barcodeVal : null,
+                kategori_id: katIdVal !== "" ? parseInt(katIdVal) : null,
+                nama_produk: document.getElementById('produk-nama').value.trim(),
+                satuan: document.getElementById('produk-satuan').value.trim(),
+                harga_jual: parseFloat(document.getElementById('produk-harga').value),
+                stok: parseInt(document.getElementById('produk-stok').value),
+                gambar_url: gambarVal !== "" ? gambarVal : null
+            };
+
+            let url = id ? `/api/produk/${id}` : '/api/produk';
+            let method = id ? 'PUT' : 'POST';
+
+            try {
+                let res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                let result = await res.json();
+                if (res.ok) {
+                    alert(result.message || 'Berhasil menyimpan produk!');
+                    closeProdukModal();
+                    fetchProdukData();
+                } else {
+                    alert('Gagal: ' + (result.error || 'Terjadi kesalahan'));
+                }
+            } catch (err) {
+                alert('Gagal terhubung ke backend server.');
+            }
+        }
+
+        // Hapus Data via Backend API
+        async function deleteProduk(id) {
+            if (confirm(`Apakah Anda yakin ingin menghapus produk dengan ID ${id}?`)) {
+                try {
+                    let res = await fetch(`/api/produk/${id}`, { method: 'DELETE' });
+                    let result = await res.json();
+                    if (res.ok) {
+                        alert(result.message || 'Produk berhasil dihapus');
+                        fetchProdukData();
+                    } else {
+                        alert('Gagal menghapus: ' + result.error);
+                    }
+                } catch (err) {
+                    alert('Gagal terhubung ke backend server.');
+                }
+            }
+        }
+
+        // Fungsi Ekspor Tabel ke Excel
+        function exportToExcel(tableId, filename) {
+            let table = document.getElementById(tableId);
+            let wb = XLSX.utils.table_to_book(table, { sheet: "Laporan Produk" });
+            XLSX.writeFile(wb, filename);
+        }
+
+        // Muat data saat pertama kali halaman dibuka
+        fetchProdukData();
     </script>
 </body>
 </html>

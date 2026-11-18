@@ -17,7 +17,10 @@ func InitDB(cfg *config.Config) {
 		cfg.DBHost, cfg.DBUser, cfg.DBPass, cfg.DBName, cfg.DBPort)
 
 	var err error
-	DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	// Tambahkan DisableForeignKeyConstraintWhenMigrating di sini
+	DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{
+		DisableForeignKeyConstraintWhenMigrating: true,
+	})
 	if err != nil {
 		log.Fatalf("Gagal terhubung ke database PostgreSQL: %v", err)
 	}

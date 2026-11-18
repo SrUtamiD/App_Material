@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistem Penjualan Material (POS)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS untuk Ekspor Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 font-sans flex h-screen overflow-hidden">
+
+    <!-- MAIN APP LAYOUT -->
+    <div id="app-container" class="flex h-screen w-full">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl">
+            <div>
+                <div class="p-5 text-xl font-bold border-b border-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-warehouse text-amber-500"></i> TOKO BANGUNAN
+                </div>
+                <nav class="p-4 space-y-1.5 text-sm overflow-y-auto">
+                    <div class="pt-2 pb-1 text-xs uppercase text-slate-400 font-bold">Menu Utama</div>
+                    <a href="/index" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white font-medium shadow-lg shadow-blue-600/30 transition">
+                        <i class="fa-solid fa-house w-5"></i> Dashboard
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Data Master</div>
+                    <a href="/user" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-users w-5"></i> Data User
+                    </a>
+                    <a href="/produk" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-box w-5"></i> Data Produk
+                    </a>
+                    
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Transaksi & Kasir</div>
+                    <a href="#" onclick="switchPage('transaksi')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-cash-register w-5"></i> Data Transaksi
+                    </a>
+                    <a href="#" onclick="switchPage('penjualan')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-list-check w-5"></i> Data Penjualan (Detail)
+                    </a>
+                    
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Laporan & Ekspor</div>
+                    <a href="#" onclick="switchPage('report_user')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan User
+                    </a>
+                    <a href="#" onclick="switchPage('report_produk')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Produk
+                    </a>
+                    <a href="#" onclick="switchPage('report_transaksi')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Transaksi
+                    </a>
+                    <a href="#" onclick="switchPage('report_penjualan')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Penjualan
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header Atas -->
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shadow-xs relative">
+                <h1 id="page-title" class="text-xl font-bold text-slate-800">Dashboard Utama</h1>
+                <div class="flex items-center gap-6">
+                    <div class="text-sm text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-full font-medium">
+                        <i class="fa-regular fa-calendar-days text-blue-600 mr-2"></i> Sistem POS Material
+                    </div>
+
+                    <!-- DROPDOWN PROFIL USER -->
+                    <div class="relative border-l pl-6 border-slate-200">
+                        <button onclick="toggleProfileDropdown()" class="flex items-center gap-3 focus:outline-none group">
+                            <div id="user-avatar" class="w-9 h-9 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">A</div>
+                            <span id="user-display-name" class="text-sm font-semibold text-slate-700 group-hover:text-blue-600 transition">admin</span>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-hover:text-blue-600 transition"></i>
+                        </button>
+
+                        <!-- Menu Dropdown -->
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-3 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+                            <div class="px-4 py-2 border-b border-slate-100">
+                                <p class="text-xs text-slate-400 font-medium">Masuk sebagai</p>
+                                <p id="dropdown-username" class="text-sm font-bold text-slate-800 truncate">admin</p>
+                            </div>
+                            <a href="#" onclick="openChangePasswordModal(); return false;" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">
+                                <i class="fa-solid fa-key w-4 text-slate-400"></i> Change Password
+                            </a>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <a href="#" onclick="logout(); return false;" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-red-400"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Area Konten Utama -->
+            <div class="flex-1 p-8 overflow-y-auto space-y-6 bg-slate-50 flex flex-col justify-between">
+
+                <div class="space-y-6">
+                    <!-- SECTION DASHBOARD UTAMA -->
+                    <section id="sec-dashboard" class="page-section space-y-6">
+                        <!-- Banner Selamat Datang -->
+                        <div class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200 flex justify-between items-center relative overflow-hidden">
+                            <div>
+                                <h2 id="welcome-title" class="text-2xl font-bold text-slate-800">Selamat Datang, Admin!</h2>
+                                <p class="text-sm text-slate-500 mt-1">Semoga hari ini menjadi hari yang produktif mengelola toko bangunan.</p>
+                            </div>
+                            <div class="absolute right-8 -bottom-4 text-blue-50 opacity-80 pointer-events-none">
+                                <i class="fa-solid fa-store text-8xl"></i>
+                            </div>
+                        </div>
+
+                        <!-- 4 Kartu Statistik Atas -->
+                        <div class="grid grid-cols-4 gap-5">
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Total Produk</p>
+                                    <h3 class="text-2xl font-bold text-slate-800 mt-1" id="dash-total-produk">0</h3>
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 mt-2 bg-blue-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-box"></i> Data Master</span>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-blue-500/30">
+                                    <i class="fa-solid fa-boxes-stacked"></i>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Total Penjualan</p>
+                                    <h3 class="text-2xl font-bold text-slate-800 mt-1">Rp 8.750.000</h3>
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 mt-2 bg-emerald-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-arrow-up"></i> +12%</span>
+                                </div>
+                                <div class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-emerald-500/30">
+                                    <i class="fa-solid fa-cart-shopping"></i>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Jumlah Pelanggan</p>
+                                    <h3 class="text-2xl font-bold text-slate-800 mt-1">320</h3>
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 mt-2 bg-emerald-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-arrow-up"></i> +5%</span>
+                                </div>
+                                <div class="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-amber-500/30">
+                                    <i class="fa-solid fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Stok Menipis</p>
+                                    <h3 class="text-2xl font-bold text-slate-800 mt-1" id="dash-stok-menipis">0</h3>
+                                    <a href="/produk" class="inline-block text-xs font-semibold text-purple-600 mt-2 hover:underline">Periksa Stok <i class="fa-solid fa-arrow-right text-[10px]"></i></a>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-purple-500/30">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Ringkasan Berdasarkan Field Model Produk (produk.go) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-blue-600"></i> Ringkasan Data Produk</h3>
+                                <a href="/produk" class="text-xs font-semibold text-blue-600 hover:underline">Kelola Semua Produk <i class="fa-solid fa-arrow-right text-[10px]"></i></a>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs border-collapse">
+                                    <thead class="bg-slate-50 text-slate-500 uppercase font-semibold">
+                                        <tr>
+                                            <th class="p-3">Barcode</th>
+                                            <th class="p-3">Nama Produk</th>
+                                            <th class="p-3">Satuan</th>
+                                            <th class="p-3">Harga Jual</th>
+                                            <th class="p-3">Stok</th>
+                                            <th class="p-3">Status Stok</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-produk-body" class="divide-y divide-slate-100 text-slate-700 text-sm">
+                                        <tr>
+                                            <td colspan="6" class="p-4 text-center text-slate-400">Memuat data produk...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SECTION TRANSAKSI & LAINNYA -->
+                    <section id="sec-transaksi" class="page-section hidden bg-white p-6 rounded-2xl shadow-xs">
+                        <h2 class="text-lg font-bold mb-4 text-slate-800">Data Transaksi Penjualan</h2>
+                        <p class="text-sm text-slate-500">Modul transaksi kasir dan riwayat penjualan.</p>
+                    </section>
+                    <section id="sec-penjualan" class="page-section hidden bg-white p-6 rounded-2xl shadow-xs">
+                        <h2 class="text-lg font-bold mb-4 text-slate-800">Data Penjualan (Detail Item)</h2>
+                        <p class="text-sm text-slate-500">Rincian detail barang yang terjual.</p>
+                    </section>
+                </div>
+
+                <!-- Footer Informasi Versi Aplikasi -->
+                <div class="pt-4 pb-2 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400">
+                    <span>&copy; 2026 Toko Bangunan POS System | Sireethorn Leearamwat</span>
+                    <span class="font-semibold text-slate-500 bg-slate-200/60 px-2.5 py-1 rounded-md">Version 1.0.0</span>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL CHANGE PASSWORD -->
+    <div id="modal-password" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg">Ubah Password</h3>
+                <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-password" onsubmit="submitChangePassword(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Password Lama</label>
+                    <input type="password" id="old-password" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Masukkan password lama">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Password Baru</label>
+                    <input type="password" id="new-password" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Minimal 6 karakter">
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeChangePasswordModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm rounded-xl transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-blue-600/20 transition">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT NAVIGASI & DROPDOWN -->
+    <script>
+        function logout() {
+            window.location.href = '/login';
+        }
+
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profile-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Tutup dropdown jika user klik di luar area profil
+        window.addEventListener('click', function(e) {
+            const profileBtn = document.querySelector('header .relative');
+            const dropdown = document.getElementById('profile-dropdown');
+            if (profileBtn && !profileBtn.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function openChangePasswordModal() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            document.getElementById('modal-password').classList.remove('hidden');
+            document.getElementById('form-password').reset();
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('modal-password').classList.add('hidden');
+        }
+
+        async function submitChangePassword(e) {
+            e.preventDefault();
+            let oldPassword = document.getElementById('old-password').value;
+            let newPassword = document.getElementById('new-password').value;
+
+            try {
+                let res = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ old_password: oldPassword, new_password: newPassword })
+                });
+                let result = await res.json();
+                if (res.ok) {
+                    alert(result.message || 'Password berhasil diubah!');
+                    closeChangePasswordModal();
+                } else {
+                    alert('Gagal: ' + (result.error || 'Terjadi kesalahan'));
+                }
+            } catch (err) {
+                alert('Gagal terhubung ke backend server.');
+            }
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const targetSec = document.getElementById('sec-' + pageId);
+            if (targetSec) {
+                targetSec.classList.remove('hidden');
+                document.getElementById('page-title').innerText = pageId.replace('_', ' ').toUpperCase();
+            }
+        }
+
+        async function fetchDashboardData() {
+            try {
+                // Contoh mendeteksi session / user login (jika backend menyediakan API /api/current-user)
+                let userRes = await fetch('/api/current-user');
+                if (userRes.ok) {
+                    let userData = await userRes.json();
+                    let username = userData.username || userData.Username || 'admin';
+                    let namaLengkap = userData.nama_lengkap || userData.NamaLengkap || username;
+                    
+                    document.getElementById('user-display-name').innerText = username;
+                    document.getElementById('dropdown-username').innerText = username;
+                    document.getElementById('user-avatar').innerText = username.charAt(0).toUpperCase();
+                    document.getElementById('welcome-title').innerText = `Selamat Datang, ${namaLengkap}!`;
+                }
+
+                // Ambil data produk
+                let res = await fetch('/api/produk');
+                if (res.ok) {
+                    let data = await res.json();
+                    document.getElementById('dash-total-produk').innerText = data.length;
+                    let stokMenipis = data.filter(p => p.stok <= 5).length;
+                    document.getElementById('dash-stok-menipis').innerText = stokMenipis + ' Produk';
+
+                    let html = '';
+                    let limitedData = data.slice(0, 5);
+                    if(limitedData.length === 0) {
+                        html = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada data produk.</td></tr>`;
+                    } else {
+                        limitedData.forEach(p => {
+                            let badge = p.stok > 0 
+                                ? `<span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-semibold">Tersedia (${p.stok})</span>`
+                                : `<span class="px-2.5 py-1 bg-red-50 text-red-600 rounded-full text-xs font-semibold">Habis</span>`;
+
+                            html += `
+                                <tr class="hover:bg-slate-50/50">
+                                    <td class="p-3 font-mono text-slate-600">${p.barcode || '-'}</td>
+                                    <td class="p-3 font-semibold text-slate-800">${p.nama_produk}</td>
+                                    <td class="p-3 text-slate-600">${p.satuan}</td>
+                                    <td class="p-3 font-medium text-slate-700">Rp ${p.harga_jual.toLocaleString()}</td>
+                                    <td class="p-3 font-bold text-slate-800">${p.stok}</td>
+                                    <td class="p-3">${badge}</td>
+                                </tr>
+                            `;
+                        });
+                    }
+                    document.getElementById('dashboard-produk-body').innerHTML = html;
+                }
+            } catch (err) {
+                console.error("Gagal memuat data:", err);
+            }
+        }
+
+        fetchDashboardData();
+    </script>
+</body>
+</html>

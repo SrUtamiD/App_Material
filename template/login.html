@@ -2,23 +2,72 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Login - POS Material</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS Material - Login</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-slate-900 flex items-center justify-center h-screen">
-    <div class="bg-white p-8 rounded-xl shadow-2xl w-96">
-        <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Login POS Material</h2>
-        <form action="/transaksi" method="GET">
+<body class="bg-slate-900 font-sans flex items-center justify-center h-screen">
+
+    <!-- HALAMAN LOGIN -->
+    <div id="page-login" class="bg-white p-8 rounded-xl shadow-2xl w-96">
+        <div class="text-center mb-6">
+            <i class="fa-solid fa-boxes-stacked text-4xl text-amber-600 mb-2"></i>
+            <h2 class="text-2xl font-bold text-gray-800">POS Material Login</h2>
+            <p class="text-sm text-gray-500">Sistem Penjualan & Kasir Berbasis Scanner</p>
+        </div>
+
+        <!-- Form Login -->
+        <form onsubmit="handleLogin(event)">
             <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-bold mb-2">Username</label>
-                <input type="text" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500" placeholder="admin / kasir">
+                <input type="text" id="login-user" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="admin / kasir">
             </div>
             <div class="mb-6">
                 <label class="block text-gray-700 text-sm font-bold mb-2">Password</label>
-                <input type="password" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500" placeholder="******">
+                <input type="password" id="login-pass" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="******">
             </div>
-            <button type="submit" class="w-full bg-amber-600 text-white font-bold py-2 rounded-lg hover:bg-amber-700">Masuk</button>
+            <button type="submit" class="w-full bg-amber-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-amber-700 transition">Masuk</button>
         </form>
+
+        <!-- TOMBOL / LINK MENU SIGNUP -->
+        <div class="text-center mt-6 pt-4 border-t border-gray-200">
+            <p class="text-sm text-gray-600 mb-2">Belum memiliki akun?</p>
+            <a href="/signup" class="block w-full text-center bg-gray-100 text-amber-600 border border-amber-600 font-bold py-2 px-4 rounded-lg hover:bg-amber-50 transition">
+                <i class="fa-solid fa-user-plus mr-1"></i> Buat Akun (Signup)
+            </a>
+        </div>
     </div>
+
+    <!-- SCRIPT LOGIN API -->
+    <script>
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-user').value.trim();
+            const password = document.getElementById('login-pass').value.trim();
+
+            try {
+                let res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                let result = await res.json();
+                
+                if (res.ok) {
+                    alert(result.message || "Login Berhasil!");
+                    // Berhasil login langsung diarahkan ke index.html (Menu Utama)
+                    window.location.href = '/index';
+                } else {
+                    alert('Login Gagal: ' + (result.error || 'Periksa kembali username & password'));
+                }
+            } catch (err) {
+                console.error("Error login:", err);
+                alert("Terjadi kesalahan koneksi ke server backend.");
+            }
+        }
+    </script>
 </body>
 </html>
