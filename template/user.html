@@ -13,165 +13,189 @@
 </head>
 <body class="bg-gray-100 font-sans flex h-screen overflow-hidden">
 
-    <!-- SIDEBAR UTAMA -->
-    <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl">
-        <div>
-            <!-- Logo Brand -->
-            <div class="p-5 text-xl font-bold border-b border-slate-800 flex items-center gap-2">
-                <i class="fa-solid fa-warehouse text-amber-500"></i> TOKO BANGUNAN
+    <!-- MAIN APP LAYOUT -->
+    <div id="app-container" class="flex h-screen w-full">
+        <!-- SIDEBAR UTAMA -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl">
+            <div>
+                <!-- Logo Brand -->
+                <div class="p-5 text-xl font-bold border-b border-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-warehouse text-amber-500"></i> TOKO BANGUNAN
+                </div>
+                
+                <!-- Menu Navigasi -->
+                <nav class="p-4 space-y-1.5 text-sm overflow-y-auto">
+                    <div class="pt-2 pb-1 text-xs uppercase text-slate-400 font-bold">Menu Utama</div>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-house w-5"></i> Dashboard
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Data Master</div>
+                    <a href="/user" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white font-medium shadow-lg shadow-blue-600/30 transition">
+                        <i class="fa-solid fa-users w-5"></i> Data User
+                    </a>
+                    <a href="/produk" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-box w-5"></i> Data Produk
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Transaksi & Kasir</div>
+                    <a href="/transaksi" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-cash-register w-5"></i> Data Transaksi
+                    </a>
+                    <a href="/penjualan" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-list-check w-5"></i> Data Penjualan (Detail)
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Laporan & Ekspor</div>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan User
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Produk
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Transaksi
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Penjualan
+                    </a>
+                </nav>
             </div>
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 flex flex-col overflow-hidden">
             
-            <!-- Menu Navigasi -->
-            <nav class="p-4 space-y-1.5 text-sm">
-                <div class="pt-2 pb-1 text-xs uppercase text-slate-400 font-bold">Menu Utama</div>
-                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-house w-5"></i> Dashboard
-                </a>
+            <!-- Header Atas -->
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shadow-xs relative">
+                <h1 class="text-xl font-bold text-slate-800">Data User</h1>
+                <div class="flex items-center gap-6">
+                    <div class="text-sm text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-full font-medium">
+                        <i class="fa-regular fa-calendar-days text-blue-600 mr-2"></i> Sistem POS Material
+                    </div>
 
-                <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Data Master</div>
-                <a href="/user" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white font-medium shadow-lg shadow-blue-600/30 transition">
-                    <i class="fa-solid fa-users w-5"></i> Data User
-                </a>
-                <a href="/produk" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-box w-5"></i> Data Produk
-                </a>
+                    <!-- DROPDOWN PROFIL USER -->
+                    <div class="relative border-l pl-6 border-slate-200">
+                        <button onclick="toggleProfileDropdown()" class="flex items-center gap-3 focus:outline-none group">
+                            <div id="user-avatar" class="w-9 h-9 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">A</div>
+                            <span id="user-display-name" class="text-sm font-semibold text-slate-700 group-hover:text-blue-600 transition">admin</span>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-hover:text-blue-600 transition"></i>
+                        </button>
 
-                <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Transaksi & Kasir</div>
-                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-cash-register w-5"></i> Data Transaksi
-                </a>
-                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-list-check w-5"></i> Data Penjualan (Detail)
-                </a>
-
-                <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Laporan & Ekspor</div>
-                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-file-excel w-5"></i> Laporan User
-                </a>
-                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-file-excel w-5"></i> Laporan Produk
-                </a>
-                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-file-excel w-5"></i> Laporan Transaksi
-                </a>
-                <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                    <i class="fa-solid fa-file-excel w-5"></i> Laporan Penjualan
-                </a>
-            </nav>
-        </div>
-
-        <!-- Tombol Logout di Bawah -->
-        <div class="p-4 border-t border-slate-800">
-            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 py-2.5 rounded-xl font-bold transition text-sm">
-                <i class="fa-solid fa-right-from-bracket"></i> Logout
-            </button>
-        </div>
-    </aside>
-
-    <!-- KONTEN UTAMA -->
-    <main class="flex-1 flex flex-col overflow-hidden">
-        
-        <!-- Header Atas -->
-        <header class="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center shadow-xs">
-            <h1 class="text-xl font-bold text-gray-800">USER</h1>
-            <div class="flex items-center gap-6">
-                <div class="text-sm text-gray-600 bg-gray-100 px-3 py-1.5 rounded-full font-medium">
-                    <i class="fa-solid fa-store text-amber-600 mr-1"></i> Toko Bangunan
-                </div>
-                <div class="flex items-center gap-3 border-l pl-6 border-gray-200">
-                    <div class="w-9 h-9 bg-slate-200 rounded-full flex items-center justify-center font-bold text-gray-700">A</div>
-                    <span class="text-sm font-semibold text-gray-700">admin <i class="fa-solid fa-chevron-down text-xs ml-1 text-gray-400"></i></span>
-                </div>
-            </div>
-        </header>
-
-        <!-- Area Scrollable Konten -->
-        <div class="flex-1 p-8 overflow-y-auto space-y-6">
-
-            <!-- Title & Tombol Tambah User -->
-            <div class="flex justify-between items-start bg-white p-6 rounded-2xl shadow-xs border border-gray-200">
-                <div>
-                    <h2 class="text-2xl font-bold text-gray-800">Data User</h2>
-                    <p class="text-sm text-gray-500 mt-0.5">Kelola data pengguna sistem (Admin & Kasir)</p>
-                </div>
-                <button onclick="openUserModal('create')" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-lg shadow-blue-600/20 transition flex items-center gap-2">
-                    <i class="fa-solid fa-user-plus"></i> Tambah User
-                </button>
-            </div>
-
-            <!-- Bar Filter & Pencarian -->
-            <div class="bg-white p-4 rounded-2xl shadow-xs border border-gray-200 flex flex-wrap gap-4 items-center justify-between">
-                <div class="flex items-center gap-3 flex-1 min-w-[280px]">
-                    <div class="relative w-full">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fa-solid fa-search"></i></span>
-                        <input type="text" id="search-input" onkeyup="filterUser()" placeholder="Cari nama lengkap, username atau role..." class="w-full pl-11 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <!-- Menu Dropdown -->
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-3 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
+                            <div class="px-4 py-2 border-b border-slate-100">
+                                <p class="text-xs text-slate-400 font-medium">Masuk sebagai</p>
+                                <p id="dropdown-username" class="text-sm font-bold text-slate-800 truncate">admin</p>
+                            </div>
+                            <a href="#" onclick="openChangePasswordModal(); return false;" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">
+                                <i class="fa-solid fa-key w-4 text-slate-400"></i> Change Password
+                            </a>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <a href="#" onclick="logout(); return false;" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-red-400"></i> Logout
+                            </a>
+                        </div>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <button onclick="fetchUserData()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-medium text-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-rotate"></i> Refresh
-                    </button>
-                    <button onclick="exportToExcel('table-user', 'Laporan_Data_User.xlsx')" class="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl font-medium text-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-file-excel"></i> Export Excel
-                    </button>
-                </div>
-            </div>
+            </header>
 
-            <!-- Kartu Statistik Ringkasan -->
-            <div class="grid grid-cols-4 gap-5">
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-4">
-                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-users"></i></div>
-                    <div>
-                        <h4 class="text-2xl font-bold text-gray-800" id="stat-total">0</h4>
-                        <p class="text-xs text-gray-500 font-medium mt-0.5">Total User</p>
+            <!-- Area Scrollable Konten + Footer -->
+            <div class="flex-1 p-8 overflow-y-auto space-y-6 bg-slate-50 flex flex-col justify-between">
+                
+                <div class="space-y-6">
+                    <!-- Title & Tombol Tambah User -->
+                    <div class="flex justify-between items-start bg-white p-6 rounded-2xl shadow-xs border border-slate-200">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-800">Data User</h2>
+                            <p class="text-sm text-slate-500 mt-0.5">Kelola data pengguna sistem (Admin & Kasir)</p>
+                        </div>
+                        <button onclick="openUserModal('create')" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-lg shadow-blue-600/20 transition flex items-center gap-2">
+                            <i class="fa-solid fa-user-plus"></i> Tambah User
+                        </button>
                     </div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-4">
-                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-check"></i></div>
-                    <div>
-                        <h4 class="text-2xl font-bold text-gray-800" id="stat-aktif">0</h4>
-                        <p class="text-xs text-gray-500 font-medium mt-0.5">User Aktif</p>
-                    </div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-4">
-                    <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-slash"></i></div>
-                    <div>
-                        <h4 class="text-2xl font-bold text-gray-800" id="stat-nonaktif">0</h4>
-                        <p class="text-xs text-gray-500 font-medium mt-0.5">User Nonaktif</p>
-                    </div>
-                </div>
-                <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center gap-4">
-                    <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-shield"></i></div>
-                    <div>
-                        <h4 class="text-2xl font-bold text-gray-800" id="stat-admin">0</h4>
-                        <p class="text-xs text-gray-500 font-medium mt-0.5">Admin</p>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Tabel Data User -->
-            <div class="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
-                <table id="table-user" class="w-full text-left border-collapse">
-                    <thead class="bg-gray-50 text-gray-500 text-xs uppercase font-semibold border-b border-gray-200">
-                        <tr>
-                            <th class="p-4 w-16 text-center">No</th>
-                            <th class="p-4 w-20 text-center">Foto</th>
-                            <th class="p-4">Nama Lengkap</th>
-                            <th class="p-4">Username</th>
-                            <th class="p-4">Role</th>
-                            <th class="p-4">Status</th>
-                            <th class="p-4">Dibuat Sejak</th>
-                            <th class="p-4 text-center w-36">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="table-user-body" class="text-sm divide-y divide-gray-100 text-gray-700">
-                        <!-- Data dimuat secara dinamis via API backend -->
-                    </tbody>
-                </table>
-            </div>
+                    <!-- Bar Filter & Pencarian -->
+                    <div class="bg-white p-4 rounded-2xl shadow-xs border border-slate-200 flex flex-wrap gap-4 items-center justify-between">
+                        <div class="flex items-center gap-3 flex-1 min-w-[280px]">
+                            <div class="relative w-full">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-search"></i></span>
+                                <input type="text" id="search-input" onkeyup="filterUser()" placeholder="Cari nama lengkap, username atau role..." class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="fetchUserData()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium text-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-rotate"></i> Refresh
+                            </button>
+                            <button onclick="exportToExcel('table-user', 'Laporan_Data_User.xlsx')" class="px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl font-medium text-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-excel"></i> Export Excel
+                            </button>
+                        </div>
+                    </div>
 
-        </div>
-    </main>
+                    <!-- Kartu Statistik Ringkasan -->
+                    <div class="grid grid-cols-4 gap-5">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+                            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-users"></i></div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-slate-800" id="stat-total">0</h4>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5">Total User</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+                            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-check"></i></div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-slate-800" id="stat-aktif">0</h4>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5">User Aktif</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+                            <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-slash"></i></div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-slate-800" id="stat-nonaktif">0</h4>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5">User Nonaktif</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
+                            <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-shield"></i></div>
+                            <div>
+                                <h4 class="text-2xl font-bold text-slate-800" id="stat-admin">0</h4>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5">Admin</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Data User -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                        <table id="table-user" class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-4 w-16 text-center">No</th>
+                                    <th class="p-4 w-20 text-center">Foto</th>
+                                    <th class="p-4">Nama Lengkap</th>
+                                    <th class="p-4">Username</th>
+                                    <th class="p-4">Role</th>
+                                    <th class="p-4">Status</th>
+                                    <th class="p-4">Dibuat Sejak</th>
+                                    <th class="p-4 text-center w-36">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-user-body" class="text-sm divide-y divide-slate-100 text-slate-700">
+                                <!-- Data dimuat secara dinamis via API backend -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer Informasi Versi Aplikasi -->
+                <div class="pt-4 pb-2 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400">
+                    <span>&copy; 2026 Toko Bangunan POS System | Sireethorn Leearamwat 93.12.04</span>
+                    <span class="font-semibold text-slate-500 bg-slate-200/60 px-2.5 py-1 rounded-md">Version 1.0.0</span>
+                </div>
+
+            </div>
+        </main>
+    </div>
 
     <!-- MODAL POPUP FORM USER (CREATE, EDIT, VIEW) -->
     <div id="modal-user" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-50 p-4">
@@ -184,31 +208,55 @@
                 <input type="hidden" id="user-id">
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Nama Lengkap</label>
-                    <input type="text" id="user-nama" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Masukkan nama lengkap">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Lengkap</label>
+                    <input type="text" id="user-nama" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Masukkan nama lengkap">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Username</label>
-                    <input type="text" id="user-username" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Masukkan username">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Username</label>
+                    <input type="text" id="user-username" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Masukkan username">
                 </div>
 
                 <div id="div-password">
-                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Password</label>
-                    <input type="password" id="user-password" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Minimal 6 karakter (kosongkan jika tidak diubah)">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password</label>
+                    <input type="password" id="user-password" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Minimal 6 karakter (kosongkan jika tidak diubah)">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Role</label>
-                    <select id="user-role" required class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Role</label>
+                    <select id="user-role" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
                         <option value="kasir">Kasir</option>
                         <option value="admin">Admin</option>
                     </select>
                 </div>
 
-                <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-                    <button type="button" onclick="closeUserModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm rounded-xl transition">Batal</button>
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeUserModal()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">Batal</button>
                     <button type="submit" id="btn-submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-blue-600/20 transition">Simpan User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CHANGE PASSWORD -->
+    <div id="modal-password" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg">Ubah Password</h3>
+                <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-password" onsubmit="submitChangePassword(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password Lama</label>
+                    <input type="password" id="old-password" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Masukkan password lama">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password Baru</label>
+                    <input type="password" id="new-password" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Minimal 6 karakter">
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeChangePasswordModal()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-blue-600/20 transition">Simpan Password</button>
                 </div>
             </form>
         </div>
@@ -222,20 +270,83 @@
             window.location.href = '/login';
         }
 
+        // Dropdown Profil
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profile-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        window.addEventListener('click', function(e) {
+            const profileBtn = document.querySelector('header .relative');
+            const dropdown = document.getElementById('profile-dropdown');
+            if (profileBtn && !profileBtn.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // Modal Change Password
+        function openChangePasswordModal() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            document.getElementById('modal-password').classList.remove('hidden');
+            document.getElementById('form-password').reset();
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('modal-password').classList.add('hidden');
+        }
+
+        async function submitChangePassword(e) {
+            e.preventDefault();
+            let oldPassword = document.getElementById('old-password').value;
+            let newPassword = document.getElementById('new-password').value;
+
+            try {
+                let res = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ old_password: oldPassword, new_password: newPassword })
+                });
+                let result = await res.json();
+                if (res.ok) {
+                    alert(result.message || 'Password berhasil diubah!');
+                    closeChangePasswordModal();
+                } else {
+                    alert('Gagal: ' + (result.error || 'Terjadi kesalahan'));
+                }
+            } catch (err) {
+                alert('Gagal terhubung ke backend server.');
+            }
+        }
+
+        // Cek session user yang sedang login
+        async function fetchCurrentUser() {
+            try {
+                let userRes = await fetch('/api/current-user');
+                if (userRes.ok) {
+                    let userData = await userRes.json();
+                    let username = userData.username || userData.Username || 'admin';
+                    document.getElementById('user-display-name').innerText = username;
+                    document.getElementById('dropdown-username').innerText = username;
+                    document.getElementById('user-avatar').innerText = username.charAt(0).toUpperCase();
+                }
+            } catch (err) {
+                console.error("Gagal memuat profil aktif:", err);
+            }
+        }
+
         // Ambil data user dari backend API Go (/api/users)
         async function fetchUserData() {
             try {
                 let res = await fetch('/api/users');
                 if (res.ok) {
                     let data = await res.json();
-                    // Pemetaan atribut sesuai dengan model Go (UserID, Username, NamaLengkap, Role, CreatedAt)
                     listUser = data.map(u => ({
                         user_id: u.user_id || u.UserID,
                         username: u.username || u.Username,
                         nama_lengkap: u.nama_lengkap || u.NamaLengkap,
                         role: u.role || u.Role || 'kasir',
                         created_at: u.created_at || u.CreatedAt || '-',
-                        status: 'Aktif' // default aktif
+                        status: 'Aktif'
                     }));
                     renderTable(listUser);
                     updateStats();
@@ -261,21 +372,21 @@
                 let formattedDate = u.created_at !== '-' ? new Date(u.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
 
                 html += `<tr>
-                    <td class="p-4 text-center font-medium text-gray-400">${index + 1}</td>
+                    <td class="p-4 text-center font-medium text-slate-400">${index + 1}</td>
                     <td class="p-4 text-center">
                         <div class="w-9 h-9 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold text-xs mx-auto">
                             ${u.nama_lengkap.charAt(0).toUpperCase()}
                         </div>
                     </td>
-                    <td class="p-4 font-semibold text-gray-800">${u.nama_lengkap}</td>
-                    <td class="p-4 font-mono text-gray-600">${u.username}</td>
+                    <td class="p-4 font-semibold text-slate-800">${u.nama_lengkap}</td>
+                    <td class="p-4 font-mono text-slate-600">${u.username}</td>
                     <td class="p-4">${badgeRole}</td>
                     <td class="p-4">${badgeStatus}</td>
-                    <td class="p-4 text-xs text-gray-500">${formattedDate}</td>
+                    <td class="p-4 text-xs text-slate-500">${formattedDate}</td>
                     <td class="p-4 text-center space-x-1">
                         <button onclick="openUserModal('edit', ${u.user_id})" class="w-8 h-8 bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white rounded-lg transition" title="Edit"><i class="fa-solid fa-pen text-xs"></i></button>
                         <button onclick="deleteUser(${u.user_id})" class="w-8 h-8 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-lg transition" title="Hapus"><i class="fa-solid fa-trash text-xs"></i></button>
-                        <button onclick="openUserModal('view', ${u.user_id})" class="w-8 h-8 bg-gray-100 hover:bg-gray-600 text-gray-600 hover:text-white rounded-lg transition" title="Lihat Detail"><i class="fa-solid fa-eye text-xs"></i></button>
+                        <button onclick="openUserModal('view', ${u.user_id})" class="w-8 h-8 bg-slate-100 hover:bg-slate-600 text-slate-600 hover:text-white rounded-lg transition" title="Lihat Detail"><i class="fa-solid fa-eye text-xs"></i></button>
                     </td>
                 </tr>`;
             });
@@ -333,7 +444,7 @@
 
                 if (mode === 'edit') {
                     title.innerText = 'Edit Data User';
-                    passwordInput.required = false; // Opsional saat edit
+                    passwordInput.required = false;
                 } else if (mode === 'view') {
                     title.innerText = 'Detail Informasi User';
                     Array.from(form.elements).forEach(el => el.disabled = true);
@@ -347,7 +458,7 @@
             document.getElementById('modal-user').classList.add('hidden');
         }
 
-        // Simpan Data (Create via /api/register atau /api/users, Update via PUT /api/users/:id)
+        // Simpan Data
         async function saveUser(e) {
             e.preventDefault();
             let id = document.getElementById('user-id').value;
@@ -362,7 +473,6 @@
                 role: role
             };
 
-            // Sertakan password jika diisi atau saat membuat user baru
             if (password !== "" || !id) {
                 payload.password = password;
             }
@@ -389,7 +499,7 @@
             }
         }
 
-        // Hapus Data via Backend API (`DELETE /api/users/:id`)
+        // Hapus Data
         async function deleteUser(id) {
             if (confirm(`Apakah Anda yakin ingin menghapus user dengan ID ${id}?`)) {
                 try {
@@ -407,14 +517,15 @@
             }
         }
 
-        // Fungsi Ekspor Tabel ke Excel menggunakan SheetJS
+        // Ekspor Excel
         function exportToExcel(tableId, filename) {
             let table = document.getElementById(tableId);
             let wb = XLSX.utils.table_to_book(table, { sheet: "Laporan User" });
             XLSX.writeFile(wb, filename);
         }
 
-        // Muat data saat pertama kali halaman dibuka
+        // Inisialisasi saat halaman dimuat
+        fetchCurrentUser();
         fetchUserData();
     </script>
 </body>

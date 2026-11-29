@@ -2,102 +2,683 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Kasir & Transaksi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Transaksi - Sistem POS Material</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            body {
+                background: #ffffff !important;
+                overflow: visible !important;
+                height: auto !important;
+            }
+            #app-container,
+            #modal-password,
+            .no-print {
+                display: none !important;
+            }
+            #modal-struk {
+                display: block !important;
+                position: static !important;
+                background: transparent !important;
+                padding: 0 !important;
+            }
+            #struk-box {
+                box-shadow: none !important;
+                border: none !important;
+                width: 80mm !important;
+                max-width: 80mm !important;
+                margin: 0 auto !important;
+                padding: 4mm !important;
+            }
+        }
+    </style>
 </head>
-<body class="bg-gray-100 font-sans">
-    <div class="flex h-screen">
-        <aside class="w-64 bg-slate-800 text-white p-5 space-y-2">
-            <h2 class="text-lg font-bold mb-6"><i class="fa-solid fa-warehouse"></i> POS Material</h2>
-            <a href="/transaksi" class="block p-3 rounded bg-amber-600 font-bold"><i class="fa-solid fa-cash-register"></i> Transaksi Kasir</a>
-            <a href="/produk" class="block p-3 rounded hover:bg-slate-700"><i class="fa-solid fa-box"></i> Data Produk</a>
-            <a href="/laporan-produk" class="block p-3 rounded hover:bg-slate-700"><i class="fa-solid fa-file-excel"></i> Report Produk</a>
-            <a href="/laporan-transaksi" class="block p-3 rounded hover:bg-slate-700"><i class="fa-solid fa-file-excel"></i> Report Transaksi</a>
-            <a href="/user" class="block p-3 rounded hover:bg-slate-700"><i class="fa-solid fa-users"></i> Data Pengguna</a>
-            <a href="/" class="block p-3 rounded bg-red-600 font-bold mt-10"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-        </aside>
-        <main class="flex-1 p-6 overflow-y-auto">
-            <h1 class="text-2xl font-bold mb-4">Kasir Penjualan Material (Scanner)</h1>
-            <div class="grid grid-cols-3 gap-6">
-                <div class="col-span-2 bg-white p-5 rounded-xl shadow">
-                    <label class="block text-xs font-bold text-gray-600 mb-1">SCAN BARCODE / KETIK KODE</label>
-                    <input type="text" id="barcode-input" placeholder="Scan barcode produk lalu tekan Enter..." class="w-full border px-4 py-2 rounded-lg mb-4" autofocus onkeypress="handleScan(event)">
-                    <table class="w-full text-left border-collapse">
-                        <thead class="bg-gray-100 text-xs">
-                            <tr><th class="p-2">Produk</th><th class="p-2">Harga</th><th class="p-2">Qty</th><th class="p-2">Subtotal</th></tr>
-                        </thead>
-                        <tbody id="cart-body" class="text-sm divide-y"></tbody>
-                    </table>
+<body class="bg-slate-100 font-sans flex h-screen overflow-hidden">
+
+    <!-- MAIN APP LAYOUT -->
+    <div id="app-container" class="flex h-screen w-full">
+        <!-- SIDEBAR UTAMA -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl shrink-0">
+            <div>
+                <div class="p-5 text-xl font-bold border-b border-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-warehouse text-amber-500"></i> TOKO BANGUNAN
                 </div>
-                <div class="bg-white p-5 rounded-xl shadow flex flex-col justify-between">
-                    <div>
-                        <h2 class="font-bold mb-4">Ringkasan Pembayaran</h2>
-                        <div class="space-y-2 text-sm">
-                            <div class="flex justify-between"><span>Subtotal:</span> <span id="lbl-subtotal">Rp 0</span></div>
-                            <div class="flex justify-between"><span>Pajak (11%):</span> <span id="lbl-pajak">Rp 0</span></div>
-                            <div class="flex justify-between text-lg font-bold border-t pt-2"><span>Total:</span> <span id="lbl-total" class="text-amber-600">Rp 0</span></div>
+
+                <nav class="p-4 space-y-1.5 text-sm overflow-y-auto">
+                    <div class="pt-2 pb-1 text-xs uppercase text-slate-400 font-bold">Menu Utama</div>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-house w-5"></i> Dashboard
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Data Master</div>
+                    <a href="/user" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-users w-5"></i> Data User
+                    </a>
+                    <a href="/produk" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-box w-5"></i> Data Produk
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Transaksi & Kasir</div>
+                    <a href="/transaksi" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white font-medium shadow-lg shadow-blue-600/30 transition">
+                        <i class="fa-solid fa-cash-register w-5"></i> Data Transaksi
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-list-check w-5"></i> Data Penjualan (Detail)
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Laporan & Ekspor</div>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan User
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Produk
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Transaksi
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Penjualan
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header Atas -->
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shadow-xs relative shrink-0">
+                <h1 class="text-xl font-bold text-slate-800">Sistem Penjualan Material</h1>
+                <div class="flex items-center gap-6">
+                    <div class="text-sm text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-full font-medium">
+                        <i class="fa-solid fa-store text-amber-600 mr-2"></i> Toko Material Sireethorn Leearamwat
+                    </div>
+
+                    <!-- DROPDOWN PROFIL USER -->
+                    <div class="relative border-l pl-6 border-slate-200">
+                        <button onclick="toggleProfileDropdown()" class="flex items-center gap-3 focus:outline-none group">
+                            <div id="user-avatar" class="w-9 h-9 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">A</div>
+                            <span id="user-display-name" class="text-sm font-semibold text-slate-700 group-hover:text-blue-600 transition">admin</span>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-hover:text-blue-600 transition"></i>
+                        </button>
+
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-3 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
+                            <div class="px-4 py-2 border-b border-slate-100">
+                                <p class="text-xs text-slate-400 font-medium">Masuk sebagai</p>
+                                <p id="dropdown-username" class="text-sm font-bold text-slate-800 truncate">admin</p>
+                            </div>
+                            <a href="#" onclick="openChangePasswordModal(); return false;" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">
+                                <i class="fa-solid fa-key w-4 text-slate-400"></i> Change Password
+                            </a>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <a href="#" onclick="logout(); return false;" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-red-400"></i> Logout
+                            </a>
                         </div>
                     </div>
-                    <button onclick="checkout()" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700"><i class="fa-solid fa-print"></i> Bayar & Cetak Struk</button>
+                </div>
+            </header>
+
+            <!-- Area Scrollable Konten POS -->
+            <div class="flex-1 p-6 overflow-y-auto bg-slate-50 flex flex-col justify-between gap-6">
+
+                <div class="grid grid-cols-12 gap-6 items-start">
+                    <!-- KOLOM KIRI: PENCARIAN, KATEGORI & KATALOG PRODUK -->
+                    <div class="col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </span>
+                                <input type="text" id="pos-search" oninput="renderKatalog()" placeholder="Cari produk... (kode / nama produk)" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <button onclick="renderKatalog()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition">
+                                Cari
+                            </button>
+                        </div>
+
+                        <div id="kategori-tabs" class="flex flex-wrap gap-2 text-xs font-semibold">
+                            <button onclick="setKategori('Semua', this)" class="kat-btn px-3.5 py-1.5 rounded-lg bg-amber-500 text-white">Semua</button>
+                            <button onclick="setKategori('Besi & Baja', this)" class="kat-btn px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Besi & Baja</button>
+                            <button onclick="setKategori('Semen', this)" class="kat-btn px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Semen</button>
+                            <button onclick="setKategori('Bata & Batako', this)" class="kat-btn px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Bata & Batako</button>
+                            <button onclick="setKategori('Cat', this)" class="kat-btn px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Cat</button>
+                            <button onclick="setKategori('Lainnya', this)" class="kat-btn px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Lainnya</button>
+                        </div>
+
+                        <div id="katalog-grid" class="grid grid-cols-4 gap-3.5 pt-1"></div>
+
+                        <div class="pt-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                                <i class="fa-regular fa-note-sticky text-slate-500"></i> Catatan
+                            </label>
+                            <textarea id="pos-catatan" rows="2" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Thanks From Me Sireethorn Leearamwat For You">Thanks From Me Sireethorn Leearamwat For You</textarea>
+                        </div>
+                    </div>
+
+                    <!-- KOLOM KANAN: INFO FAKTUR, KERANJANG & PEMBAYARAN -->
+                    <div class="col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">No. Faktur</label>
+                                <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+                                    <input type="text" id="no-faktur" readonly class="w-full bg-transparent text-xs font-bold text-slate-800 focus:outline-none">
+                                    <button onclick="generateFaktur()" title="Generate Faktur Baru" class="text-slate-400 hover:text-blue-600 ml-1">
+                                        <i class="fa-regular fa-copy text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Tanggal</label>
+                                <input type="date" id="tgl-transaksi" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-500 mb-1">Pelanggan</label>
+                                <select id="pelanggan-id" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none">
+                                    <option value="">Pelanggan Umum</option>
+                                    <option value="1">Pelanggan Prioritas</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <table class="w-full text-left text-xs border-collapse">
+                                <thead class="bg-blue-600 text-white font-semibold">
+                                    <tr>
+                                        <th class="p-2.5 w-10 text-center">No</th>
+                                        <th class="p-2.5">Produk</th>
+                                        <th class="p-2.5 text-center w-16">Qty</th>
+                                        <th class="p-2.5 text-right">Harga</th>
+                                        <th class="p-2.5 text-right">Subtotal</th>
+                                        <th class="p-2.5 text-center w-12">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cart-body" class="divide-y divide-slate-100 text-slate-700 bg-white"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                            <div class="flex justify-between text-xs text-slate-600 font-medium">
+                                <span>Subtotal</span>
+                                <span id="summary-subtotal" class="font-bold text-slate-800">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-600 font-medium">
+                                <span>Pajak (11%)</span>
+                                <span id="summary-pajak" class="font-semibold text-slate-700">Rp 0</span>
+                            </div>
+                            <div class="border-t border-slate-200 pt-2 flex justify-between items-center">
+                                <span class="text-sm font-bold text-slate-800">Total Bayar</span>
+                                <span id="summary-total" class="text-xl font-extrabold text-blue-700">Rp 0</span>
+                            </div>
+
+                            <div class="pt-2 flex items-center justify-between text-xs">
+                                <label class="font-semibold text-slate-600">Metode Pembayaran:</label>
+                                <select id="metode-pembayaran" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 focus:outline-none">
+                                    <option value="Tunai">Tunai</option>
+                                    <option value="Transfer">Transfer</option>
+                                    <option value="QRIS">QRIS</option>
+                                    <option value="Debit">Kartu Debit</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bar Tombol Aksi Bawah -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="clearCart()" class="px-4 py-2.5 bg-slate-500 hover:bg-slate-600 text-white font-semibold text-xs rounded-xl flex items-center gap-2 transition">
+                            <i class="fa-regular fa-trash-can"></i> Hapus Semua
+                        </button>
+                        <button onclick="openStrukModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl flex items-center gap-2 transition">
+                            <i class="fa-solid fa-print"></i> Cetak Struk
+                        </button>
+                        <button onclick="simpanTransaksi('Draft')" class="px-4 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs rounded-xl flex items-center gap-2 transition">
+                            <i class="fa-regular fa-file-lines"></i> Simpan Draft
+                        </button>
+                    </div>
+
+                    <button onclick="simpanTransaksi('Selesai')" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-md shadow-amber-500/20 flex items-center gap-2 transition">
+                        <i class="fa-regular fa-credit-card"></i> Bayar Sekarang <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Footer Versi -->
+                <div class="pt-3 pb-1 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400">
+                    <span>&copy; 2026 Toko Bangunan POS System | Sireethorn Leearamwat 93.12.04</span>
+                    <span class="font-semibold text-slate-500 bg-slate-200/60 px-2.5 py-1 rounded-md">Version 1.0.0</span>
                 </div>
             </div>
         </main>
     </div>
-    <script>
-        let cart = [];
-        let allProduks = [];
-        async function loadProduk() {
-            let res = await fetch('/api/produk');
-            allProduks = await res.json();
-        }
-        loadProduk();
 
-        function handleScan(e) {
-            if (e.key === 'Enter') {
-                let code = e.target.value.trim();
-                let prod = allProduks.find(p => p.barcode === code);
-                if (prod) {
-                    cart.push({ produk_id: prod.produk_id, nama_produk: prod.nama_produk, harga_satuan: prod.harga_jual, qty: 1 });
-                    renderCart();
-                    e.target.value = '';
-                } else {
-                    alert('Produk tidak ditemukan!');
+    <!-- MODAL STRUK PENJUALAN PRODUK -->
+    <div id="modal-struk" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-50 p-4">
+        <div id="struk-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+            <!-- Header Modal (Tidak ikut tercetak) -->
+            <div class="px-5 py-3.5 bg-slate-900 text-white flex justify-between items-center no-print">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-amber-400"></i> Struk Penjualan Produk
+                </h3>
+                <button onclick="closeStrukModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- Konten Struk -->
+            <div id="struk-content" class="p-5 font-mono text-xs text-slate-800 space-y-3">
+                <div class="text-center border-b border-dashed border-slate-300 pb-3">
+                    <p class="font-bold text-sm uppercase tracking-wide">TOKO MATERIAL Sireethorn Leearamwat</p>
+                    <p class="text-[11px] text-slate-500">Jl. Raya Material No. 88</p>
+                    <p class="text-[11px] text-slate-500">Telp: (021) 555-0199</p>
+                </div>
+
+                <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
+                    <div class="flex justify-between">
+                        <span>No. Faktur</span>
+                        <span id="struk-faktur" class="font-bold">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Tanggal</span>
+                        <span id="struk-tanggal">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Pelanggan</span>
+                        <span id="struk-pelanggan">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Kasir</span>
+                        <span id="struk-kasir">admin</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Pembayaran</span>
+                        <span id="struk-metode">Tunai</span>
+                    </div>
+                </div>
+
+                <!-- Daftar Produk -->
+                <div id="struk-items" class="space-y-2 border-b border-dashed border-slate-300 pb-2.5"></div>
+
+                <!-- Ringkasan Pembayaran -->
+                <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 pb-2.5">
+                    <div class="flex justify-between">
+                        <span>Subtotal</span>
+                        <span id="struk-subtotal">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Pajak (11%)</span>
+                        <span id="struk-pajak">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-sm pt-1 text-slate-900">
+                        <span>TOTAL BAYAR</span>
+                        <span id="struk-total">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="text-center text-[11px] text-slate-600 pt-1">
+                    <p id="struk-catatan" class="italic">Terima kasih</p>
+                    <p class="mt-1 text-[10px] text-slate-400">Barang yang sudah dibeli tidak dapat ditukar/dikembalikan</p>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Modal Struk (Tidak ikut tercetak) -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5 no-print">
+                <button onclick="closeStrukModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition">
+                    Tutup
+                </button>
+                <button onclick="printStrukNow()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl flex items-center gap-2 transition">
+                    <i class="fa-solid fa-print"></i> Print Struk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHANGE PASSWORD -->
+    <div id="modal-password" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg">Ubah Password</h3>
+                <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-password" onsubmit="submitChangePassword(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password Lama</label>
+                    <input type="password" id="old-password" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password Baru</label>
+                    <input type="password" id="new-password" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeChangePasswordModal()" class="px-5 py-2.5 bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const PAJAK_PERSEN = 11.0;
+        let produkList = [];
+        let selectedKategori = 'Semua';
+        let cart = [];
+
+        function formatRupiah(num) {
+            return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+        }
+
+        function generateFaktur() {
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(-2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const rand = String(Math.floor(1 + Math.random() * 9999)).padStart(4, '0');
+            document.getElementById('no-faktur').value = `SL${yy}${mm}${dd}${rand}`;
+        }
+
+        function setKategori(kat, btn) {
+            selectedKategori = kat;
+            document.querySelectorAll('.kat-btn').forEach(b => {
+                b.className = 'kat-btn px-3.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            btn.className = 'kat-btn px-3.5 py-1.5 rounded-lg bg-amber-500 text-white';
+            renderKatalog();
+        }
+
+        async function loadProduk() {
+            try {
+                const res = await fetch('/api/produk');
+                if (res.ok) {
+                    const data = await res.json();
+                    produkList = data.map(p => ({
+                        produk_id: p.produk_id,
+                        barcode: p.barcode || '',
+                        nama_produk: p.nama_produk,
+                        satuan: p.satuan,
+                        harga_jual: Number(p.harga_jual) || 0,
+                        stok: Number(p.stok) || 0,
+                        kategori: mapKategori(p.kategori_id, p.nama_produk),
+                        gambar_url: p.gambar_url || ''
+                    }));
                 }
+            } catch (e) {
+                console.warn('Menggunakan fallback katalog jika API belum tersedia:', e);
             }
+
+            if (produkList.length === 0) {
+                produkList = [
+                    { produk_id: 1, barcode: 'BSI-D10', nama_produk: 'Besi Beton D10', satuan: 'Batang', harga_jual: 14000, stok: 100, kategori: 'Besi & Baja' },
+                    { produk_id: 2, barcode: 'SMN-50K', nama_produk: 'Semen 50 Kg', satuan: 'Sak', harga_jual: 72000, stok: 80, kategori: 'Semen' },
+                    { produk_id: 3, barcode: 'BTA-1000', nama_produk: 'Bata Merah (1000 pcs)', satuan: 'Pcs', harga_jual: 850000, stok: 25, kategori: 'Bata & Batako' },
+                    { produk_id: 4, barcode: 'CAT-AV25', nama_produk: 'Cat Tembok Avian 25 Kg', satuan: 'Pail', harga_jual: 480000, stok: 30, kategori: 'Cat' },
+                    { produk_id: 5, barcode: 'BTK-RGN', nama_produk: 'Batako Ringan', satuan: 'Pcs', harga_jual: 1800, stok: 500, kategori: 'Bata & Batako' },
+                    { produk_id: 6, barcode: 'KYU-4X6', nama_produk: 'Kayu Balok 4x6', satuan: 'Batang', harga_jual: 125000, stok: 45, kategori: 'Lainnya' },
+                    { produk_id: 7, barcode: 'TPL-12MM', nama_produk: 'Triplek 12 mm', satuan: 'Lembar', harga_jual: 180000, stok: 60, kategori: 'Lainnya' },
+                    { produk_id: 8, barcode: 'PVC-3/4', nama_produk: 'Pipa PVC 3/4"', satuan: 'Batang', harga_jual: 32000, stok: 90, kategori: 'Lainnya' }
+                ];
+            }
+            renderKatalog();
+        }
+
+        function mapKategori(katId, nama) {
+            const n = (nama || '').toLowerCase();
+            if (n.includes('besi') || n.includes('baja')) return 'Besi & Baja';
+            if (n.includes('semen')) return 'Semen';
+            if (n.includes('bata') || n.includes('batako')) return 'Bata & Batako';
+            if (n.includes('cat')) return 'Cat';
+            return 'Lainnya';
+        }
+
+        function renderKatalog() {
+            const q = (document.getElementById('pos-search').value || '').toLowerCase().trim();
+            const filtered = produkList.filter(p => {
+                const matchKat = selectedKategori === 'Semua' || p.kategori === selectedKategori;
+                const matchQuery = !q ||
+                    p.nama_produk.toLowerCase().includes(q) ||
+                    p.barcode.toLowerCase().includes(q);
+                return matchKat && matchQuery;
+            });
+
+            const grid = document.getElementById('katalog-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-4 text-center py-8 text-xs text-slate-400">Produk tidak ditemukan.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="border border-slate-200 rounded-xl p-3 flex flex-col justify-between items-center text-center bg-white hover:border-blue-400 transition">
+                    <div class="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center text-slate-500 text-2xl mb-2 overflow-hidden">
+                        ${p.gambar_url
+                            ? `<img src="${p.gambar_url}" alt="${p.nama_produk}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-cubes\\'></i>'">`
+                            : `<i class="fa-solid fa-cubes"></i>`
+                        }
+                    </div>
+                    <div class="w-full">
+                        <p class="text-xs font-bold text-slate-800 line-clamp-2 min-h-[2rem]">${p.nama_produk}</p>
+                        <p class="text-xs font-semibold text-slate-600 mt-1">${formatRupiah(p.harga_jual)}</p>
+                    </div>
+                    <button onclick="addToCart(${p.produk_id})" class="mt-2.5 w-full py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition">
+                        + Tambah
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(produkId) {
+            const prod = produkList.find(p => p.produk_id === produkId);
+            if (!prod) return;
+            const existing = cart.find(item => item.produk_id === produkId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    produk_id: prod.produk_id,
+                    nama_produk: prod.nama_produk,
+                    satuan: prod.satuan || 'Pcs',
+                    qty: 1,
+                    harga_jual: prod.harga_jual
+                });
+            }
+            renderCart();
+        }
+
+        function updateQty(index, delta) {
+            if (!cart[index]) return;
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            renderCart();
+        }
+
+        function getTotals() {
+            const subtotal = cart.reduce((acc, item) => acc + (item.qty * item.harga_jual), 0);
+            const pajakNominal = Math.round((subtotal * PAJAK_PERSEN) / 100);
+            const totalBayar = subtotal + pajakNominal;
+            return { subtotal, pajakNominal, totalBayar };
         }
 
         function renderCart() {
-            let html = '', sub = 0;
-            cart.forEach(i => {
-                let t = i.harga_satuan * i.qty;
-                sub += t;
-                html += `<tr><td class="p-2">${i.nama_produk}</td><td class="p-2">Rp ${i.harga_satuan.toLocaleString()}</td><td class="p-2">${i.qty}</td><td class="p-2 font-bold">Rp ${t.toLocaleString()}</td></tr>`;
-            });
-            document.getElementById('cart-body').innerHTML = html;
-            let pajak = sub * 0.11;
-            document.getElementById('lbl-subtotal').innerText = 'Rp ' + sub.toLocaleString();
-            document.getElementById('lbl-pajak').innerText = 'Rp ' + pajak.toLocaleString();
-            document.getElementById('lbl-total').innerText = 'Rp ' + (sub + pajak).toLocaleString();
+            const tbody = document.getElementById('cart-body');
+            if (cart.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400 text-xs">Keranjang masih kosong. Klik "+ Tambah" pada produk.</td></tr>`;
+            } else {
+                tbody.innerHTML = cart.map((item, idx) => {
+                    const sub = item.qty * item.harga_jual;
+                    return `
+                        <tr>
+                            <td class="p-2.5 text-center text-slate-500">${idx + 1}</td>
+                            <td class="p-2.5 font-semibold text-slate-800">${item.nama_produk}</td>
+                            <td class="p-2.5 text-center">
+                                <div class="inline-flex items-center gap-1">
+                                    <button onclick="updateQty(${idx}, -1)" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">-</button>
+                                    <span class="px-1 font-semibold">${item.qty}</span>
+                                    <button onclick="updateQty(${idx}, 1)" class="w-5 h-5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">+</button>
+                                </div>
+                            </td>
+                            <td class="p-2.5 text-right text-slate-600">${formatRupiah(item.harga_jual)}</td>
+                            <td class="p-2.5 text-right font-semibold text-slate-800">${formatRupiah(sub)}</td>
+                            <td class="p-2.5 text-center">
+                                <button onclick="removeFromCart(${idx})" class="w-7 h-7 rounded-lg bg-red-500 hover:bg-red-600 text-white transition" title="Hapus">
+                                    <i class="fa-regular fa-trash-can text-xs"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const { subtotal, pajakNominal, totalBayar } = getTotals();
+            document.getElementById('summary-subtotal').innerText = formatRupiah(subtotal);
+            document.getElementById('summary-pajak').innerText = formatRupiah(pajakNominal);
+            document.getElementById('summary-total').innerText = formatRupiah(totalBayar);
         }
 
-        async function checkout() {
-            if (cart.length === 0) return alert('Keranjang kosong!');
-            let res = await fetch('/api/checkout', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ user_id: 1, metode_pembayaran: 'Tunai', details: cart })
-            });
-            let result = await res.json();
-            if (res.ok) {
-                alert(result.message);
-                window.print();
-                cart = [];
-                renderCart();
-            } else {
-                alert(result.error);
+        function openStrukModal() {
+            if (cart.length === 0) {
+                alert('Keranjang kosong, tidak ada struk produk untuk dicetak.');
+                return;
+            }
+
+            const pelangganSelect = document.getElementById('pelanggan-id');
+            const pelangganNama = pelangganSelect.options[pelangganSelect.selectedIndex]?.text || 'Pelanggan Umum';
+            const kasirNama = document.getElementById('user-display-name')?.innerText || 'admin';
+            const metode = document.getElementById('metode-pembayaran').value;
+            const tgl = document.getElementById('tgl-transaksi').value;
+            const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            const catatan = document.getElementById('pos-catatan').value.trim() || 'Terima kasih';
+            const { subtotal, pajakNominal, totalBayar } = getTotals();
+
+            document.getElementById('struk-faktur').innerText = document.getElementById('no-faktur').value;
+            document.getElementById('struk-tanggal').innerText = `${tgl} ${jam}`;
+            document.getElementById('struk-pelanggan').innerText = pelangganNama;
+            document.getElementById('struk-kasir').innerText = kasirNama;
+            document.getElementById('struk-metode').innerText = metode;
+            document.getElementById('struk-catatan').innerText = catatan;
+
+            document.getElementById('struk-items').innerHTML = cart.map(item => {
+                const lineSub = item.qty * item.harga_jual;
+                return `
+                    <div>
+                        <div class="font-bold text-slate-900">${item.nama_produk}</div>
+                        <div class="flex justify-between text-[11px] text-slate-600">
+                            <span>${item.qty} ${item.satuan} x ${formatRupiah(item.harga_jual)}</span>
+                            <span class="font-semibold text-slate-800">${formatRupiah(lineSub)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('struk-subtotal').innerText = formatRupiah(subtotal);
+            document.getElementById('struk-pajak').innerText = formatRupiah(pajakNominal);
+            document.getElementById('struk-total').innerText = formatRupiah(totalBayar);
+
+            document.getElementById('modal-struk').classList.remove('hidden');
+        }
+
+        function closeStrukModal() {
+            document.getElementById('modal-struk').classList.add('hidden');
+        }
+
+        function printStrukNow() {
+            window.print();
+        }
+
+        async function simpanTransaksi(statusTransaksi) {
+            if (cart.length === 0) {
+                alert('Pilih minimal satu produk terlebih dahulu.');
+                return;
+            }
+
+            const { subtotal, pajakNominal, totalBayar } = getTotals();
+            const pelangganVal = document.getElementById('pelanggan-id').value;
+
+            const payload = {
+                nomor_faktur: document.getElementById('no-faktur').value,
+                pelanggan_id: pelangganVal ? Number(pelangganVal) : null,
+                subtotal: subtotal,
+                pajak_persen: PAJAK_PERSEN,
+                pajak_nominal: pajakNominal,
+                total_bayar: totalBayar,
+                metode_pembayaran: document.getElementById('metode-pembayaran').value,
+                status_transaksi: statusTransaksi,
+                items: cart.map(c => ({
+                    produk_id: c.produk_id,
+                    qty: c.qty,
+                    harga_satuan: c.harga_jual,
+                    subtotal: c.qty * c.harga_jual
+                }))
+            };
+
+            try {
+                const res = await fetch('/api/transaksi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (res.ok) {
+                    alert(result.message || `Transaksi (${statusTransaksi}) berhasil disimpan!`);
+                    if (statusTransaksi === 'Selesai') {
+                        openStrukModal();
+                    }
+                    clearCart();
+                    generateFaktur();
+                } else {
+                    alert('Gagal menyimpan transaksi: ' + (result.error || 'Terjadi kesalahan'));
+                }
+            } catch (err) {
+                alert('Gagal terhubung ke server API /api/transaksi.');
             }
         }
+
+        // Dropdown & Password Modal
+        function logout() { window.location.href = '/login'; }
+        function toggleProfileDropdown() { document.getElementById('profile-dropdown').classList.toggle('hidden'); }
+        window.addEventListener('click', function(e) {
+            const wrap = document.querySelector('header .relative');
+            const dd = document.getElementById('profile-dropdown');
+            if (wrap && !wrap.contains(e.target)) dd.classList.add('hidden');
+        });
+        function openChangePasswordModal() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            document.getElementById('modal-password').classList.remove('hidden');
+        }
+        function closeChangePasswordModal() { document.getElementById('modal-password').classList.add('hidden'); }
+        async function submitChangePassword(e) {
+            e.preventDefault();
+            const oldPassword = document.getElementById('old-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            try {
+                const res = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ old_password: oldPassword, new_password: newPassword })
+                });
+                const data = await res.json();
+                if (res.ok) { alert(data.message || 'Password diubah'); closeChangePasswordModal(); }
+                else { alert('Gagal: ' + (data.error || 'Error')); }
+            } catch { alert('Gagal terhubung ke backend.'); }
+        }
+
+        // Init
+        document.getElementById('tgl-transaksi').value = new Date().toISOString().split('T')[0];
+        generateFaktur();
+        loadProduk();
+        renderCart();
     </script>
 </body>
 </html>

@@ -36,24 +36,24 @@
                     </a>
                     
                     <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Transaksi & Kasir</div>
-                    <a href="#" onclick="switchPage('transaksi')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <a href="/transaksi" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-cash-register w-5"></i> Data Transaksi
                     </a>
-                    <a href="#" onclick="switchPage('penjualan')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <a href="#" onclick="switchPage('penjualan'); return false;" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-list-check w-5"></i> Data Penjualan (Detail)
                     </a>
                     
                     <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Laporan & Ekspor</div>
-                    <a href="#" onclick="switchPage('report_user')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <a href="#" onclick="switchPage('report_user'); return false;" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-file-excel w-5"></i> Laporan User
                     </a>
-                    <a href="#" onclick="switchPage('report_produk')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <a href="#" onclick="switchPage('report_produk'); return false;" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-file-excel w-5"></i> Laporan Produk
                     </a>
-                    <a href="#" onclick="switchPage('report_transaksi')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <a href="#" onclick="switchPage('report_transaksi'); return false;" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-file-excel w-5"></i> Laporan Transaksi
                     </a>
-                    <a href="#" onclick="switchPage('report_penjualan')" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <a href="#" onclick="switchPage('report_penjualan'); return false;" class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
                         <i class="fa-solid fa-file-excel w-5"></i> Laporan Penjualan
                     </a>
                 </nav>
@@ -198,7 +198,7 @@
 
                 <!-- Footer Informasi Versi Aplikasi -->
                 <div class="pt-4 pb-2 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400">
-                    <span>&copy; 2026 Toko Bangunan POS System | Sireethorn Leearamwat</span>
+                    <span>&copy; 2026 Toko Bangunan POS System | Sireethorn Leearamwat 93.12.04</span>
                     <span class="font-semibold text-slate-500 bg-slate-200/60 px-2.5 py-1 rounded-md">Version 1.0.0</span>
                 </div>
 
@@ -294,7 +294,6 @@
 
         async function fetchDashboardData() {
             try {
-                // Contoh mendeteksi session / user login (jika backend menyediakan API /api/current-user)
                 let userRes = await fetch('/api/current-user');
                 if (userRes.ok) {
                     let userData = await userRes.json();
@@ -307,7 +306,6 @@
                     document.getElementById('welcome-title').innerText = `Selamat Datang, ${namaLengkap}!`;
                 }
 
-                // Ambil data produk
                 let res = await fetch('/api/produk');
                 if (res.ok) {
                     let data = await res.json();

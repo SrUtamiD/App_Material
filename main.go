@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+
 	"pos_material/config"
 	"pos_material/database"
 	"pos_material/handler"
@@ -23,47 +24,58 @@ func main() {
 	userService := services.NewUserService(userRepo)
 	userHandler := handler.NewUserHandler(userService)
 
-	// Produk (Tambahan Inisialisasi)
+	// Produk
 	prodRepo := repositories.NewProdukRepository(database.DB)
 	prodService := services.NewProdukService(prodRepo)
 	prodHandler := handler.NewProdukHandler(prodService)
 
+	// Transaksi
+	trxRepo := repositories.NewTransaksiRepository(database.DB)
+	trxService := services.NewTransaksiService(trxRepo)
+	trxHandler := handler.NewTransaksiHandler(trxService)
+
 	// 3. Setup Router Gin
 	r := gin.Default()
 
-	// PENTING: Load HTML templates dari folder template/
+	// Load HTML templates dari folder template/ dan file statis
 	r.LoadHTMLGlob("template/*")
 	r.Static("/static", "./static")
 
 	// 4. Daftarkan Rute Halaman (HTML Render)
-	r.GET("/", userHandler.RenderLoginPage)        // Akses http://localhost:8080/
-	r.GET("/login", userHandler.RenderLoginPage)   // Akses http://localhost:8080/login
-	r.GET("/signup", userHandler.RenderSignupPage) // Akses http://localhost:8080/signup
-	r.GET("/index", func(c *gin.Context) {         // Tambahkan rute ini untuk index.html
+	r.GET("/", userHandler.RenderLoginPage)
+	r.GET("/login", userHandler.RenderLoginPage)
+	r.GET("/signup", userHandler.RenderSignupPage)
+
+	r.GET("/index", func(c *gin.Context) {
 		c.HTML(http.StatusOK, "index.html", nil)
 	})
-
-	// Rute Halaman Produk (HTML)
+	r.GET("/user", userHandler.RenderUserPage)
 	r.GET("/produk", prodHandler.RenderProdukPage)
-	r.GET("/user", userHandler.RenderUserPage) // <--- TAMBAHKAN INI UNTUK Menampilkan halaman user.html       // Menampilkan halaman produk.html
-	// r.GET("/laporan-produk", prodHandler.RenderReportProduk)   // Menampilkan halaman laporan produk
+	r.GET("/transaksi", func(c *gin.Context) {
+		c.HTML(http.StatusOK, "transaksi.html", nil)
+	})
 
 	// 5. Daftarkan Endpoint API Backend
 	r.POST("/api/login", userHandler.ApiLogin)
 	r.POST("/api/register", userHandler.ApiRegister)
 	r.GET("/api/users", userHandler.ApiGetUsers)
-
-	// Tambahkan rute API PUT (Edit) dan DELETE (Hapus) untuk User di sini:
 	r.PUT("/api/users/:id", userHandler.ApiUpdateUser)
 	r.DELETE("/api/users/:id", userHandler.ApiDeleteUser)
 
-	// Endpoint API Produk (Lengkap dengan CRUD: Get, Create, Update, Delete)
 	api := r.Group("/api")
 	{
-		api.GET("/produk", prodHandler.ApiGetProduk)           // Mengambil data seluruh produk (JSON)
-		api.POST("/produk", prodHandler.ApiCreateProduk)       // Menambahkan produk baru (Create)
-		api.PUT("/produk/:id", prodHandler.ApiUpdateProduk)    // Memperbarui data produk (Edit/Update)
-		api.DELETE("/produk/:id", prodHandler.ApiDeleteProduk) // Menghapus produk (Delete)
+		// Endpoint API Produk
+		api.GET("/produk", prodHandler.ApiGetProduk)
+		api.POST("/produk", prodHandler.ApiCreateProduk)
+		api.PUT("/produk/:id", prodHandler.ApiUpdateProduk)
+		api.DELETE("/produk/:id", prodHandler.ApiDeleteProduk)
+
+		// Endpoint API Transaksi
+		api.GET("/transaksi", trxHandler.GetAll)
+		api.GET("/transaksi/:id", trxHandler.GetByID)
+		api.POST("/transaksi", trxHandler.Create)
+		api.PATCH("/transaksi/:id/status", trxHandler.UpdateStatus)
+		api.DELETE("/transaksi/:id", trxHandler.Delete)
 	}
 
 	// 6. Jalankan Server di port yang dikonfigurasi
