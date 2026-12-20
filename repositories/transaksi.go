@@ -98,7 +98,7 @@ func (r *transaksiRepository) UpdateStatus(ctx context.Context, id int, status s
 func (r *transaksiRepository) Delete(ctx context.Context, id int) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// Hapus detail transaksi terkait terlebih dahulu
-		if err := tx.Where("transaksi_id = ?", id).Delete(&models.DetailTransaksi{}).Error; err != nil {
+		if err := tx.Where("transaksi_id = ?", id).Delete(&models.DetailPenjualan{}).Error; err != nil {
 			return err
 		}
 		res := tx.Where("transaksi_id = ?", id).Delete(&models.Transaksi{})

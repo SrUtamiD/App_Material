@@ -34,6 +34,11 @@ func main() {
 	trxService := services.NewTransaksiService(trxRepo)
 	trxHandler := handler.NewTransaksiHandler(trxService)
 
+	// Detail Penjualan
+	detailRepo := repositories.NewDetailPenjualanRepository(database.DB)
+	detailService := services.NewDetailPenjualanService(detailRepo)
+	detailHandler := handler.NewDetailPenjualanHandler(detailService)
+
 	// 3. Setup Router Gin
 	r := gin.Default()
 
@@ -51,6 +56,7 @@ func main() {
 	})
 	r.GET("/user", userHandler.RenderUserPage)
 	r.GET("/produk", prodHandler.RenderProdukPage)
+	r.GET("/detail-penjualan", detailHandler.RenderDetailPenjualanPage)
 	r.GET("/transaksi", func(c *gin.Context) {
 		c.HTML(http.StatusOK, "transaksi.html", nil)
 	})
@@ -64,6 +70,9 @@ func main() {
 
 	api := r.Group("/api")
 	{
+		// Endpoint API User / Session
+		api.GET("/current-user", userHandler.ApiCurrentUser)
+
 		// Endpoint API Produk
 		api.GET("/produk", prodHandler.ApiGetProduk)
 		api.POST("/produk", prodHandler.ApiCreateProduk)
@@ -76,6 +85,11 @@ func main() {
 		api.POST("/transaksi", trxHandler.Create)
 		api.PATCH("/transaksi/:id/status", trxHandler.UpdateStatus)
 		api.DELETE("/transaksi/:id", trxHandler.Delete)
+
+		// Endpoint API Detail Penjualan
+		api.GET("/detail-penjualan", detailHandler.ApiGetDetailPenjualan)
+		api.GET("/detail-penjualan/:id", detailHandler.ApiGetDetailPenjualanByID)
+		api.DELETE("/detail-penjualan/:id", detailHandler.ApiDeleteDetailPenjualan)
 	}
 
 	// 6. Jalankan Server di port yang dikonfigurasi

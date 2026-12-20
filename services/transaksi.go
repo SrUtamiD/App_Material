@@ -57,13 +57,13 @@ func (s *transaksiService) CreateTransaksi(ctx context.Context, req CreateTransa
 		nomorFaktur = fmt.Sprintf("FJ%s%d", time.Now().Format("060102"), time.Now().Unix()%10000)
 	}
 
-	// Hitung ulang subtotal & susun Details ([]models.DetailTransaksi)
+	// Hitung ulang subtotal & susun Details ([]models.DetailPenjualan)
 	var calculatedSubtotal float64
-	details := make([]models.DetailTransaksi, 0, len(req.Items))
+	details := make([]models.DetailPenjualan, 0, len(req.Items))
 	for _, item := range req.Items {
 		itemSub := float64(item.Qty) * item.HargaSatuan
 		calculatedSubtotal += itemSub
-		details = append(details, models.DetailTransaksi{
+		details = append(details, models.DetailPenjualan{
 			ProdukID:    item.ProdukID,
 			Qty:         item.Qty,
 			HargaSatuan: item.HargaSatuan,

@@ -34,7 +34,7 @@ func InitDB(cfg *config.Config) {
 		&models.Pelanggan{},
 		&models.Produk{},
 		&models.Transaksi{},
-		&models.DetailTransaksi{},
+		&models.DetailPenjualan{},
 	)
 	if err != nil {
 		log.Fatalf("Gagal migrasi database: %v", err)

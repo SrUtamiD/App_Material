@@ -16,7 +16,7 @@ type Transaksi struct {
 	MetodePembayaran string            `gorm:"size:20;not null" json:"metode_pembayaran"`
 	StatusTransaksi  string            `gorm:"size:20;default:Selesai" json:"status_transaksi"`
 	CreatedAt        time.Time         `gorm:"column:created_at;default:CURRENT_TIMESTAMP" json:"created_at"`
-	Details          []DetailTransaksi `gorm:"foreignKey:TransaksiID" json:"details"`
+	Details          []DetailPenjualan `gorm:"foreignKey:TransaksiID" json:"details"`
 }
 
 func (Transaksi) TableName() string {
