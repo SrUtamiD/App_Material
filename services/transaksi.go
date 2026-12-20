@@ -1,100 +1,103 @@
 package services
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"math"
-	"math/rand"
 	"time"
 
 	"pos_material/models"
 	"pos_material/repositories"
 )
 
-type CheckoutItem struct {
+type CreateTransaksiItemRequest struct {
 	ProdukID    int     `json:"produk_id" binding:"required"`
 	Qty         int     `json:"qty" binding:"required,min=1"`
-	HargaSatuan float64 `json:"harga_satuan" binding:"required,min=0"`
-	Diskon      float64 `json:"diskon"`
+	HargaSatuan float64 `json:"harga_satuan" binding:"required"`
+	Subtotal    float64 `json:"subtotal"`
 }
 
-type CheckoutRequest struct {
-	UserID           *int           `json:"user_id"`
-	PelangganID      *int           `json:"pelanggan_id"`
-	MetodePembayaran string         `json:"metode_pembayaran"`
-	Items            []CheckoutItem `json:"items" binding:"required,min=1"`
-	UangBayar        float64        `json:"uang_bayar"`
-}
-
-type CheckoutResponse struct {
-	Transaksi *models.Transaksi `json:"transaksi"`
-	Kembalian float64           `json:"kembalian"`
+type CreateTransaksiRequest struct {
+	NomorFaktur      string                       `json:"nomor_faktur"`
+	UserID           *int                         `json:"user_id"`
+	PelangganID      *int                         `json:"pelanggan_id"`
+	Subtotal         float64                      `json:"subtotal"`
+	PajakPersen      *float64                     `json:"pajak_persen"`
+	PajakNominal     *float64                     `json:"pajak_nominal"`
+	TotalBayar       *float64                     `json:"total_bayar"`
+	MetodePembayaran string                       `json:"metode_pembayaran" binding:"required"`
+	StatusTransaksi  string                       `json:"status_transaksi"`
+	Items            []CreateTransaksiItemRequest `json:"items" binding:"required,min=1"`
 }
 
 type TransaksiService interface {
-	ProcessCheckout(req CheckoutRequest) (*CheckoutResponse, error)
-	GetAllTransaksi() ([]models.Transaksi, error)
-	GetTransaksiByID(id int) (*models.Transaksi, error)
-	GetTransaksiByNoFaktur(noFaktur string) (*models.Transaksi, error)
+	CreateTransaksi(ctx context.Context, req CreateTransaksiRequest) (*models.Transaksi, error)
+	GetAllTransaksi(ctx context.Context) ([]models.Transaksi, error)
+	GetTransaksiByID(ctx context.Context, id int) (*models.Transaksi, error)
+	UpdateStatusTransaksi(ctx context.Context, id int, status string) error
+	DeleteTransaksi(ctx context.Context, id int) error
 }
 
 type transaksiService struct {
-	transaksiRepo repositories.TransaksiRepository
-	produkRepo    repositories.ProdukRepository
+	repo repositories.TransaksiRepository
 }
 
-func NewTransaksiService(
-	transaksiRepo repositories.TransaksiRepository,
-	produkRepo repositories.ProdukRepository,
-) TransaksiService {
-	return &transaksiService{
-		transaksiRepo: transaksiRepo,
-		produkRepo:    produkRepo,
-	}
+func NewTransaksiService(repo repositories.TransaksiRepository) TransaksiService {
+	return &transaksiService{repo: repo}
 }
 
-func (s *transaksiService) ProcessCheckout(req CheckoutRequest) (*CheckoutResponse, error) {
+func (s *transaksiService) CreateTransaksi(ctx context.Context, req CreateTransaksiRequest) (*models.Transaksi, error) {
 	if len(req.Items) == 0 {
-		return nil, errors.New("keranjang transaksi tidak boleh kosong")
+		return nil, errors.New("item transaksi tidak boleh kosong")
 	}
 
-	var subtotal float64 = 0
-	var detailList []models.DetailTransaksi
+	nomorFaktur := req.NomorFaktur
+	if nomorFaktur == "" {
+		nomorFaktur = fmt.Sprintf("FJ%s%d", time.Now().Format("060102"), time.Now().Unix()%10000)
+	}
 
-	for _, it := range req.Items {
-		itemSubtotal := (it.HargaSatuan * float64(it.Qty)) - it.Diskon
-		if itemSubtotal < 0 {
-			itemSubtotal = 0
-		}
-		subtotal += itemSubtotal
-
-		detailList = append(detailList, models.DetailTransaksi{
-			ProdukID:    it.ProdukID,
-			HargaSatuan: it.HargaSatuan,
-			Qty:         it.Qty,
-			Subtotal:    itemSubtotal,
+	// Hitung ulang subtotal & susun Details ([]models.DetailPenjualan)
+	var calculatedSubtotal float64
+	details := make([]models.DetailPenjualan, 0, len(req.Items))
+	for _, item := range req.Items {
+		itemSub := float64(item.Qty) * item.HargaSatuan
+		calculatedSubtotal += itemSub
+		details = append(details, models.DetailPenjualan{
+			ProdukID:    item.ProdukID,
+			Qty:         item.Qty,
+			HargaSatuan: item.HargaSatuan,
+			Subtotal:    itemSub,
 		})
 	}
 
-	pajakPersen := 11.00
-	pajakNominal := math.Round(subtotal * (pajakPersen / 100.0))
-	totalBayar := subtotal + pajakNominal
-
-	if req.MetodePembayaran == "" {
-		req.MetodePembayaran = "Tunai"
+	subtotal := calculatedSubtotal
+	if req.Subtotal > 0 {
+		subtotal = req.Subtotal
 	}
 
-	kembalian := req.UangBayar - totalBayar
-	if req.MetodePembayaran == "Tunai" && req.UangBayar > 0 && kembalian < 0 {
-		return nil, fmt.Errorf("nominal uang bayar (Rp %.0f) kurang dari total tagihan (Rp %.0f)", req.UangBayar, totalBayar)
+	pajakPersen := 11.0
+	if req.PajakPersen != nil {
+		pajakPersen = *req.PajakPersen
 	}
 
-	now := time.Now()
-	randomNum := rand.Intn(9000) + 1000
-	noFaktur := fmt.Sprintf("TRX-%s-%04d", now.Format("20060102"), randomNum)
+	pajakNominal := math.Round((subtotal*pajakPersen)/100*100) / 100
+	if req.PajakNominal != nil && *req.PajakNominal > 0 {
+		pajakNominal = *req.PajakNominal
+	}
 
-	trx := &models.Transaksi{
-		NomorFaktur:      noFaktur,
+	totalBayar := math.Round((subtotal+pajakNominal)*100) / 100
+	if req.TotalBayar != nil && *req.TotalBayar > 0 {
+		totalBayar = *req.TotalBayar
+	}
+
+	status := req.StatusTransaksi
+	if status == "" {
+		status = "Selesai"
+	}
+
+	trxModel := &models.Transaksi{
+		NomorFaktur:      nomorFaktur,
 		UserID:           req.UserID,
 		PelangganID:      req.PelangganID,
 		Subtotal:         subtotal,
@@ -102,30 +105,28 @@ func (s *transaksiService) ProcessCheckout(req CheckoutRequest) (*CheckoutRespon
 		PajakNominal:     pajakNominal,
 		TotalBayar:       totalBayar,
 		MetodePembayaran: req.MetodePembayaran,
-		StatusTransaksi:  "Selesai",
-		CreatedAt:        now,
+		StatusTransaksi:  status,
+		Details:          details,
 	}
 
-	if err := s.transaksiRepo.CreateTransactionACID(trx, detailList); err != nil {
-		return nil, err
+	return s.repo.Create(ctx, trxModel)
+}
+
+func (s *transaksiService) GetAllTransaksi(ctx context.Context) ([]models.Transaksi, error) {
+	return s.repo.GetAll(ctx)
+}
+
+func (s *transaksiService) GetTransaksiByID(ctx context.Context, id int) (*models.Transaksi, error) {
+	return s.repo.GetByID(ctx, id)
+}
+
+func (s *transaksiService) UpdateStatusTransaksi(ctx context.Context, id int, status string) error {
+	if status != "Selesai" && status != "Draft" && status != "Batal" {
+		return errors.New("status_transaksi harus Selesai, Draft, atau Batal")
 	}
-
-	trx.DetailTransaksi = detailList
-
-	return &CheckoutResponse{
-		Transaksi: trx,
-		Kembalian: kembalian,
-	}, nil
+	return s.repo.UpdateStatus(ctx, id, status)
 }
 
-func (s *transaksiService) GetAllTransaksi() ([]models.Transaksi, error) {
-	return s.transaksiRepo.FindAll()
-}
-
-func (s *transaksiService) GetTransaksiByID(id int) (*models.Transaksi, error) {
-	return s.transaksiRepo.FindByID(id)
-}
-
-func (s *transaksiService) GetTransaksiByNoFaktur(noFaktur string) (*models.Transaksi, error) {
-	return s.transaksiRepo.FindByNoFaktur(noFaktur)
+func (s *transaksiService) DeleteTransaksi(ctx context.Context, id int) error {
+	return s.repo.Delete(ctx, id)
 }

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 
@@ -15,105 +14,87 @@ import (
 )
 
 func main() {
-	// 1. Memuat konfigurasi dari file .env
+	// 1. Load Konfigurasi & Database
 	cfg := config.LoadConfig()
+	database.InitDB(cfg)
 
-	// 2. Inisialisasi koneksi PostgreSQL ke db_material
-	db := database.InitDB(cfg)
+	// 2. Inisialisasi Repository, Service, dan Handler
+	// User
+	userRepo := repositories.NewUserRepository(database.DB)
+	userService := services.NewUserService(userRepo)
+	userHandler := handler.NewUserHandler(userService)
 
-	// 3. Inisialisasi Lapisan Repository (Data Access Layer)
-	kategoriRepo := repositories.NewKategoriRepository(db)
-	produkRepo := repositories.NewProdukRepository(db)
-	transaksiRepo := repositories.NewTransaksiRepository(db)
-	userRepo := repositories.NewUserRepository(db) // <-- DITAMBAHKAN UNTUK USER
+	// Produk
+	prodRepo := repositories.NewProdukRepository(database.DB)
+	prodService := services.NewProdukService(prodRepo)
+	prodHandler := handler.NewProdukHandler(prodService)
 
-	// 4. Inisialisasi Lapisan Service (Business Logic Layer)
-	kategoriService := services.NewKategoriService(kategoriRepo)
-	produkService := services.NewProdukService(produkRepo)
-	transaksiService := services.NewTransaksiService(transaksiRepo, produkRepo)
-	userService := services.NewUserService(userRepo) // <-- DITAMBAHKAN UNTUK USER
+	// Transaksi
+	trxRepo := repositories.NewTransaksiRepository(database.DB)
+	trxService := services.NewTransaksiService(trxRepo)
+	trxHandler := handler.NewTransaksiHandler(trxService)
 
-	// 5. Inisialisasi Lapisan Handler (Controller API)
-	kategoriHandler := handler.NewKategoriHandler(kategoriService)
-	produkHandler := handler.NewProdukHandler(produkService)
-	transaksiHandler := handler.NewTransaksiHandler(transaksiService)
-	userHandler := handler.NewUserHandler(userService) // <-- DITAMBAHKAN UNTUK USER
+	// Detail Penjualan
+	detailRepo := repositories.NewDetailPenjualanRepository(database.DB)
+	detailService := services.NewDetailPenjualanService(detailRepo)
+	detailHandler := handler.NewDetailPenjualanHandler(detailService)
 
-	// 6. Setup Router Gin
-	if cfg.AppEnv == "production" {
-		gin.SetMode(gin.ReleaseMode)
-	}
-
+	// 3. Setup Router Gin
 	r := gin.Default()
 
-	// Melayani Berkas Statis (CSS, JS, Gambar)
+	// Load HTML templates dari folder template/ dan file statis
+	r.LoadHTMLGlob("template/*")
 	r.Static("/static", "./static")
 
-	// -------------------------------------------------------------
-	// Rute Halaman Web (HTML Template)
-	// -------------------------------------------------------------
-	r.GET("/", func(c *gin.Context) {
-		c.Redirect(http.StatusMovedPermanently, "/produk")
+	// 4. Daftarkan Rute Halaman (HTML Render)
+	r.GET("/", userHandler.RenderLoginPage)
+	r.GET("/login", userHandler.RenderLoginPage)
+	r.GET("/signup", userHandler.RenderSignupPage)
+
+	r.GET("/index", func(c *gin.Context) {
+		c.HTML(http.StatusOK, "index.html", nil)
 	})
-	r.GET("/login", func(c *gin.Context) {
-		c.File("template/login.html")
-	})
-	r.GET("/produk", func(c *gin.Context) {
-		c.File("template/produk.html")
-	})
+	r.GET("/user", userHandler.RenderUserPage)
+	r.GET("/produk", prodHandler.RenderProdukPage)
+	r.GET("/detail-penjualan", detailHandler.RenderDetailPenjualanPage)
 	r.GET("/transaksi", func(c *gin.Context) {
-		c.File("template/transaksi.html")
-	})
-	r.GET("/pelanggan", func(c *gin.Context) {
-		c.File("template/pelanggan.html")
-	})
-	r.GET("/user", func(c *gin.Context) {
-		c.File("template/user.html")
-	})
-	r.GET("/laporan/produk", func(c *gin.Context) {
-		c.File("template/laporan_produk.html")
-	})
-	r.GET("/laporan/penjualan", func(c *gin.Context) {
-		c.File("template/laporan_penjualan.html")
+		c.HTML(http.StatusOK, "transaksi.html", nil)
 	})
 
-	// -------------------------------------------------------------
-	// Rute REST API
-	// -------------------------------------------------------------
+	// 5. Daftarkan Endpoint API Backend
+	r.POST("/api/login", userHandler.ApiLogin)
+	r.POST("/api/register", userHandler.ApiRegister)
+	r.GET("/api/users", userHandler.ApiGetUsers)
+	r.PUT("/api/users/:id", userHandler.ApiUpdateUser)
+	r.DELETE("/api/users/:id", userHandler.ApiDeleteUser)
+
 	api := r.Group("/api")
 	{
-		// Endpoints Produk
-		api.GET("/produk", produkHandler.GetAll)
-		api.GET("/produk/stats", produkHandler.GetStats)
-		api.GET("/produk/:id", produkHandler.GetByID)
-		api.GET("/produk/barcode/:barcode", produkHandler.GetByBarcode)
-		api.POST("/produk", produkHandler.Create)
-		api.PUT("/produk/:id", produkHandler.Update)
-		api.DELETE("/produk/:id", produkHandler.Delete)
+		// Endpoint API User / Session
+		api.GET("/current-user", userHandler.ApiCurrentUser)
 
-		// Endpoints Kategori
-		api.GET("/kategori", kategoriHandler.GetAll)
-		api.GET("/kategori/:id", kategoriHandler.GetByID)
-		api.POST("/kategori", kategoriHandler.Create)
-		api.PUT("/kategori/:id", kategoriHandler.Update)
-		api.DELETE("/kategori/:id", kategoriHandler.Delete)
+		// Endpoint API Produk
+		api.GET("/produk", prodHandler.ApiGetProduk)
+		api.POST("/produk", prodHandler.ApiCreateProduk)
+		api.PUT("/produk/:id", prodHandler.ApiUpdateProduk)
+		api.DELETE("/produk/:id", prodHandler.ApiDeleteProduk)
 
-		// Endpoints Transaksi Kasir (ACID Transaction)
-		api.POST("/transaksi/checkout", transaksiHandler.Checkout)
-		api.GET("/transaksi", transaksiHandler.GetAll)
-		api.GET("/transaksi/:id", transaksiHandler.GetByID)
-		api.GET("/transaksi/faktur/:no_faktur", transaksiHandler.GetByNoFaktur)
+		// Endpoint API Transaksi
+		api.GET("/transaksi", trxHandler.GetAll)
+		api.GET("/transaksi/:id", trxHandler.GetByID)
+		api.POST("/transaksi", trxHandler.Create)
+		api.PATCH("/transaksi/:id/status", trxHandler.UpdateStatus)
+		api.DELETE("/transaksi/:id", trxHandler.Delete)
 
-		// Endpoints User Pengguna (DITAMBAHKAN)
-		api.GET("/users", userHandler.GetAll)
-		api.POST("/users", userHandler.Create)
-		api.DELETE("/users/:id", userHandler.Delete)
+		// Endpoint API Detail Penjualan
+		api.GET("/detail-penjualan", detailHandler.ApiGetDetailPenjualan)
+		api.GET("/detail-penjualan/:id", detailHandler.ApiGetDetailPenjualanByID)
+		api.DELETE("/detail-penjualan/:id", detailHandler.ApiDeleteDetailPenjualan)
 	}
 
-	// 7. Menjalankan Server
-	serverAddr := fmt.Sprintf(":%s", cfg.AppPort)
-	log.Printf("🚀 Server Toko Material POS berjalan di http://localhost%s\n", serverAddr)
-	if err := r.Run(serverAddr); err != nil {
+	// 6. Jalankan Server di port yang dikonfigurasi
+	log.Printf("Server berjalan di port %s", cfg.AppPort)
+	if err := r.Run(cfg.AppPort); err != nil {
 		log.Fatalf("Gagal menjalankan server: %v", err)
 	}
 }

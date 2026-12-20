@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Detail Penjualan - Sistem POS Material</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS untuk Ekspor Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        @media print {
+            aside, header, .no-print { display: none !important; }
+            main { overflow: visible !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans flex h-screen overflow-hidden">
+
+    <div id="app-container" class="flex h-screen w-full">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shadow-xl shrink-0">
+            <div>
+                <div class="p-5 text-xl font-bold border-b border-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-warehouse text-amber-500"></i> TOKO BANGUNAN
+                </div>
+                <nav class="p-4 space-y-1.5 text-sm overflow-y-auto">
+                    <div class="pt-2 pb-1 text-xs uppercase text-slate-400 font-bold">Menu Utama</div>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-house w-5"></i> Dashboard
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Data Master</div>
+                    <a href="/user" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-users w-5"></i> Data User
+                    </a>
+                    <a href="/produk" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-box w-5"></i> Data Produk
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Transaksi & Kasir</div>
+                    <a href="/transaksi" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-cash-register w-5"></i> Data Transaksi
+                    </a>
+                    <a href="/detail-penjualan" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-600 text-white font-medium shadow-lg shadow-blue-600/30 transition">
+                        <i class="fa-solid fa-list-check w-5"></i> Data Penjualan (Detail)
+                    </a>
+
+                    <div class="pt-3 pb-1 text-xs uppercase text-slate-400 font-bold">Laporan & Ekspor</div>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan User
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Produk
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Transaksi
+                    </a>
+                    <a href="/index" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                        <i class="fa-solid fa-file-excel w-5"></i> Laporan Penjualan
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <!-- Header Atas -->
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shadow-xs relative shrink-0">
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800">Data Detail Penjualan (Riwayat Item Terjual)</h1>
+                    <p class="text-xs text-slate-500">Rincian detail setiap item material yang terjual dari seluruh transaksi</p>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="text-sm text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-full font-medium">
+                        <i class="fa-regular fa-calendar-days text-blue-600 mr-2"></i> <span id="header-date">-</span>
+                    </div>
+
+                    <!-- DROPDOWN PROFIL USER -->
+                    <div class="relative border-l pl-6 border-slate-200">
+                        <button onclick="toggleProfileDropdown()" class="flex items-center gap-3 focus:outline-none group">
+                            <div id="user-avatar" class="w-9 h-9 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">A</div>
+                            <div class="text-left leading-tight">
+                                <span id="user-display-name" class="block text-sm font-semibold text-slate-700 group-hover:text-blue-600 transition">admin</span>
+                                <span class="block text-[11px] text-slate-400">Administrator</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                        </button>
+
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-3 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
+                            <div class="px-4 py-2 border-b border-slate-100">
+                                <p class="text-xs text-slate-400 font-medium">Masuk sebagai</p>
+                                <p id="dropdown-username" class="text-sm font-bold text-slate-800 truncate">admin</p>
+                            </div>
+                            <a href="#" onclick="openChangePasswordModal(); return false;" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">
+                                <i class="fa-solid fa-key w-4 text-slate-400"></i> Change Password
+                            </a>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <a href="#" onclick="logout(); return false;" class="flex items-center gap-3 px-4 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-red-400"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Area Scrollable -->
+            <div class="flex-1 p-8 overflow-y-auto space-y-6 bg-slate-50 flex flex-col justify-between">
+                <div class="space-y-6">
+                    <!-- 4 Kartu Ringkasan -->
+                    <div class="grid grid-cols-4 gap-5">
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                            <p class="text-xs text-slate-500 font-medium">Total Item Terjual</p>
+                            <h3 id="stat-total-item" class="text-2xl font-bold text-slate-800 mt-1">0 Unit</h3>
+                            <p class="text-[11px] text-emerald-600 font-medium mt-1">Akumulasi detail penjualan</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                            <p class="text-xs text-slate-500 font-medium">Pendapatan Kotor</p>
+                            <h3 id="stat-pendapatan" class="text-2xl font-bold text-slate-800 mt-1">Rp 0</h3>
+                            <p class="text-[11px] text-slate-400 mt-1">Total subtotal item</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                            <p class="text-xs text-slate-500 font-medium">Rata-rata Harga Item</p>
+                            <h3 id="stat-rata-harga" class="text-2xl font-bold text-slate-800 mt-1">Rp 0</h3>
+                            <p class="text-[11px] text-slate-400 mt-1">Per baris detail</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                            <p class="text-xs text-slate-500 font-medium">Kategori Terlaris</p>
+                            <h3 id="stat-kategori-top" class="text-lg font-bold text-slate-800 mt-1">-</h3>
+                            <p id="stat-kategori-qty" class="text-[11px] text-blue-600 font-medium mt-1">0 unit</p>
+                        </div>
+                    </div>
+
+                    <!-- Filter & Aksi -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap gap-3 items-center justify-between no-print">
+                        <div class="flex flex-wrap gap-3 items-center flex-1 min-w-[300px]">
+                            <div class="relative flex-1 min-w-[220px]">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400"><i class="fa-solid fa-search"></i></span>
+                                <input type="text" id="filter-search" oninput="fetchDetailPenjualan()" placeholder="Cari detail penjualan (ID, faktur, produk, barcode)..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <input type="date" id="filter-date-from" onchange="fetchDetailPenjualan()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
+                            <input type="date" id="filter-date-to" onchange="fetchDetailPenjualan()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
+                            <select id="filter-kategori" onchange="fetchDetailPenjualan()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700">
+                                <option value="Semua">Semua Kategori</option>
+                                <option value="Semen">Semen</option>
+                                <option value="Besi & Baja">Besi & Baja</option>
+                                <option value="Bata & Batako">Bata & Batako</option>
+                                <option value="Cat">Cat</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="fetchDetailPenjualan()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-rotate"></i> Refresh
+                            </button>
+                            <button onclick="window.print()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-print"></i> Print Out
+                            </button>
+                            <button onclick="exportExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-file-excel"></i> Ekstrak Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Detail Penjualan -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                            <h2 class="font-bold text-slate-800 text-sm">Daftar Detail Item Penjualan</h2>
+                            <span id="info-pagination" class="text-xs text-slate-500">Menampilkan 0 data</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table id="table-detail" class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 text-slate-500 uppercase font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3.5">ID Detail</th>
+                                        <th class="p-3.5">No. Faktur</th>
+                                        <th class="p-3.5">Barcode</th>
+                                        <th class="p-3.5">Nama Produk</th>
+                                        <th class="p-3.5">Kategori</th>
+                                        <th class="p-3.5">Satuan</th>
+                                        <th class="p-3.5 text-right">Harga Satuan</th>
+                                        <th class="p-3.5 text-center">Qty</th>
+                                        <th class="p-3.5 text-right">Subtotal</th>
+                                        <th class="p-3.5">Kasir</th>
+                                        <th class="p-3.5 text-center no-print">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detail-body" class="divide-y divide-slate-100 text-slate-700">
+                                    <tr><td colspan="11" class="p-6 text-center text-slate-400">Memuat data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="px-6 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs no-print">
+                            <span id="page-summary" class="text-slate-500">Halaman 1</span>
+                            <div id="pagination-buttons" class="flex gap-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Versi -->
+                <div class="pt-4 pb-2 border-t border-slate-200 flex justify-between items-center text-xs text-slate-400">
+                    <span>&copy; 2027/2033 Toko Bangunan POS System | Sireethorn Leearamwat 93.12.04</span>
+                    <span class="font-semibold text-slate-500 bg-slate-200/60 px-2.5 py-1 rounded-md">Version 1.0.0</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL DETAIL ITEM -->
+    <div id="modal-detail" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-sm">Rincian Detail Penjualan</h3>
+                <button onclick="closeDetailModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modal-detail-body" class="p-6 space-y-2.5 text-xs text-slate-700"></div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button onclick="closeDetailModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHANGE PASSWORD -->
+    <div id="modal-password" class="fixed inset-0 bg-slate-900/60 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg">Ubah Password</h3>
+                <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-password" onsubmit="submitChangePassword(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password Lama</label>
+                    <input type="password" id="old-password" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Password Baru</label>
+                    <input type="password" id="new-password" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeChangePasswordModal()" class="px-5 py-2.5 bg-slate-100 text-slate-700 font-semibold text-sm rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const PAGE_SIZE = 10;
+        let allItems = [];
+        let currentPage = 1;
+
+        function formatRupiah(n) {
+            return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
+        }
+
+        function badgeKategori(kat) {
+            const k = (kat || '').toLowerCase();
+            if (k.includes('semen')) return 'bg-amber-50 text-amber-700';
+            if (k.includes('besi') || k.includes('baja')) return 'bg-blue-50 text-blue-700';
+            if (k.includes('cat')) return 'bg-purple-50 text-purple-700';
+            if (k.includes('bata')) return 'bg-emerald-50 text-emerald-700';
+            return 'bg-slate-100 text-slate-600';
+        }
+
+        async function fetchDetailPenjualan() {
+            const params = new URLSearchParams({
+                search: document.getElementById('filter-search').value.trim(),
+                kategori: document.getElementById('filter-kategori').value,
+                date_from: document.getElementById('filter-date-from').value,
+                date_to: document.getElementById('filter-date-to').value
+            });
+
+            try {
+                const res = await fetch('/api/detail-penjualan?' + params.toString());
+                if (!res.ok) throw new Error('Gagal memuat data');
+                const data = await res.json();
+                allItems = data.items || [];
+                renderSummary(data.summary || {});
+                currentPage = 1;
+                renderTable();
+            } catch (err) {
+                console.error(err);
+                document.getElementById('detail-body').innerHTML =
+                    `<tr><td colspan="11" class="p-6 text-center text-red-500">Gagal memuat data detail penjualan dari server.</td></tr>`;
+            }
+        }
+
+        function renderSummary(s) {
+            document.getElementById('stat-total-item').innerText = `${(s.total_item_terjual || 0).toLocaleString('id-ID')} Unit`;
+            document.getElementById('stat-pendapatan').innerText = formatRupiah(s.pendapatan_kotor);
+            document.getElementById('stat-rata-harga').innerText = formatRupiah(s.rata_rata_harga_item);
+            document.getElementById('stat-kategori-top').innerText = s.kategori_terlaris || '-';
+            document.getElementById('stat-kategori-qty').innerText = `${(s.qty_kategori_top || 0).toLocaleString('id-ID')} unit`;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('detail-body');
+            const total = allItems.length;
+            const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const pageItems = allItems.slice(start, start + PAGE_SIZE);
+
+            if (pageItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="p-6 text-center text-slate-400">Tidak ada data detail penjualan.</td></tr>`;
+            } else {
+                tbody.innerHTML = pageItems.map(row => `
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="p-3.5 font-mono text-slate-600">DT-${String(row.detail_id).padStart(5, '0')}</td>
+                        <td class="p-3.5 font-mono font-semibold text-blue-600">${row.nomor_faktur || '-'}</td>
+                        <td class="p-3.5 font-mono text-slate-600">${row.barcode || '-'}</td>
+                        <td class="p-3.5 font-semibold text-slate-800">${row.nama_produk}</td>
+                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${badgeKategori(row.kategori)}">${row.kategori}</span></td>
+                        <td class="p-3.5 text-slate-600">${row.satuan}</td>
+                        <td class="p-3.5 text-right font-medium">${formatRupiah(row.harga_satuan)}</td>
+                        <td class="p-3.5 text-center font-bold text-slate-800">${row.qty}</td>
+                        <td class="p-3.5 text-right font-bold text-slate-900">${formatRupiah(row.subtotal)}</td>
+                        <td class="p-3.5 text-slate-600">${row.kasir || 'admin'}</td>
+                        <td class="p-3.5 text-center space-x-1 no-print">
+                            <button onclick="openDetailModal(${row.detail_id})" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white transition" title="Lihat">
+                                <i class="fa-regular fa-eye text-xs"></i>
+                            </button>
+                            <button onclick="deleteDetail(${row.detail_id})" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white transition" title="Hapus">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            const end = Math.min(start + pageItems.length, total);
+            document.getElementById('info-pagination').innerText =
+                total === 0 ? 'Menampilkan 0 data' : `Menampilkan ${start + 1} - ${end} dari ${total} data`;
+            document.getElementById('page-summary').innerText = `Halaman ${currentPage} dari ${totalPages}`;
+
+            let btns = '';
+            for (let i = 1; i <= totalPages; i++) {
+                btns += `<button onclick="goPage(${i})" class="px-3 py-1 rounded-lg font-semibold ${i === currentPage ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${i}</button>`;
+            }
+            document.getElementById('pagination-buttons').innerHTML = btns;
+        }
+
+        function goPage(p) {
+            currentPage = p;
+            renderTable();
+        }
+
+        function openDetailModal(detailId) {
+            const row = allItems.find(x => x.detail_id === detailId);
+            if (!row) return;
+            document.getElementById('modal-detail-body').innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-500">ID Detail</span><span class="font-mono font-bold">#${row.detail_id}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">No. Faktur</span><span class="font-mono font-bold text-blue-600">${row.nomor_faktur}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Tanggal</span><span>${row.tanggal_order || '-'}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Produk</span><span class="font-semibold">${row.nama_produk}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Kategori</span><span>${row.kategori}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Harga Satuan</span><span>${formatRupiah(row.harga_satuan)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Qty</span><span class="font-bold">${row.qty} ${row.satuan}</span></div>
+                <div class="flex justify-between border-t pt-2"><span class="font-bold">Subtotal</span><span class="font-bold text-slate-900">${formatRupiah(row.subtotal)}</span></div>
+            `;
+            document.getElementById('modal-detail').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('modal-detail').classList.add('hidden');
+        }
+
+        async function deleteDetail(id) {
+            if (!confirm(`Hapus detail penjualan ID ${id}?`)) return;
+            try {
+                const res = await fetch(`/api/detail-penjualan/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(data.message || 'Berhasil dihapus');
+                    fetchDetailPenjualan();
+                } else {
+                    alert('Gagal: ' + (data.error || 'Terjadi kesalahan'));
+                }
+            } catch {
+                alert('Gagal terhubung ke server.');
+            }
+        }
+
+        function exportExcel() {
+            const table = document.getElementById('table-detail');
+            const wb = XLSX.utils.table_to_book(table, { sheet: 'Detail Penjualan' });
+            XLSX.writeFile(wb, 'Laporan_Detail_Penjualan.xlsx');
+        }
+
+        function logout() { window.location.href = '/login'; }
+        function toggleProfileDropdown() { document.getElementById('profile-dropdown').classList.toggle('hidden'); }
+        window.addEventListener('click', function(e) {
+            const wrap = document.querySelector('header .relative');
+            const dd = document.getElementById('profile-dropdown');
+            if (wrap && !wrap.contains(e.target)) dd.classList.add('hidden');
+        });
+        function openChangePasswordModal() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            document.getElementById('modal-password').classList.remove('hidden');
+        }
+        function closeChangePasswordModal() { document.getElementById('modal-password').classList.add('hidden'); }
+        async function submitChangePassword(e) {
+            e.preventDefault();
+            const oldPassword = document.getElementById('old-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            try {
+                const res = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ old_password: oldPassword, new_password: newPassword })
+                });
+                const data = await res.json();
+                if (res.ok) { alert(data.message || 'Password diubah'); closeChangePasswordModal(); }
+                else { alert('Gagal: ' + (data.error || 'Error')); }
+            } catch { alert('Gagal terhubung ke backend.'); }
+        }
+
+        document.getElementById('header-date').innerText = new Date().toLocaleDateString('id-ID', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+        });
+        fetchDetailPenjualan();
+    </script>
+</body>
+</html>

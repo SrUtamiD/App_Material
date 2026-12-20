@@ -1,19 +1,19 @@
 package repositories
 
 import (
+	"context"
 	"fmt"
 
-	"pos_material/models"
-
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
+	"pos_material/models" // sesuaikan dengan nama module di go.mod Anda
 )
 
 type TransaksiRepository interface {
-	CreateTransactionACID(trx *models.Transaksi, details []models.DetailTransaksi) error
-	FindAll() ([]models.Transaksi, error)
-	FindByID(id int) (*models.Transaksi, error)
-	FindByNoFaktur(noFaktur string) (*models.Transaksi, error)
+	Create(ctx context.Context, txData *models.Transaksi) (*models.Transaksi, error)
+	GetAll(ctx context.Context) ([]models.Transaksi, error)
+	GetByID(ctx context.Context, id int) (*models.Transaksi, error)
+	UpdateStatus(ctx context.Context, id int, status string) error
+	Delete(ctx context.Context, id int) error
 }
 
 type transaksiRepository struct {
@@ -24,56 +24,56 @@ func NewTransaksiRepository(db *gorm.DB) TransaksiRepository {
 	return &transaksiRepository{db: db}
 }
 
-func (r *transaksiRepository) CreateTransactionACID(trx *models.Transaksi, details []models.DetailTransaksi) error {
-	return r.db.Transaction(func(tx *gorm.DB) error {
-		for i := range details {
-			var prod models.Produk
-			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&prod, "produk_id = ?", details[i].ProdukID).Error; err != nil {
-				return fmt.Errorf("produk ID %d tidak ditemukan: %w", details[i].ProdukID, err)
-			}
-
-			if prod.Stok < details[i].Qty {
-				return fmt.Errorf("stok produk '%s' tidak mencukupi (sisa: %d, diminta: %d)", prod.NamaProduk, prod.Stok, details[i].Qty)
-			}
-
-			newStock := prod.Stok - details[i].Qty
-			if err := tx.Model(&models.Produk{}).Where("produk_id = ?", prod.ProdukID).Update("stok", newStock).Error; err != nil {
-				return fmt.Errorf("gagal memotong stok produk %s: %w", prod.NamaProduk, err)
-			}
+func (r *transaksiRepository) Create(ctx context.Context, txData *models.Transaksi) (*models.Transaksi, error) {
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// Simpan header transaksi sekaligus Details ([]DetailTransaksi) via asosiasi GORM
+		if err := tx.Create(txData).Error; err != nil {
+			return fmt.Errorf("gagal menyimpan transaksi: %w", err)
 		}
 
-		if err := tx.Create(trx).Error; err != nil {
-			return fmt.Errorf("gagal membuat nota transaksi: %w", err)
-		}
+		// Jika status transaksi 'Selesai', kurangi stok pada masing-masing produk
+		if txData.StatusTransaksi == "Selesai" {
+			for _, item := range txData.Details {
+				res := tx.Model(&models.Produk{}).
+					Where("produk_id = ? AND stok >= ?", item.ProdukID, item.Qty).
+					Update("stok", gorm.Expr("stok - ?", item.Qty))
 
-		for i := range details {
-			details[i].TransaksiID = trx.TransaksiID
-			if err := tx.Create(&details[i]).Error; err != nil {
-				return fmt.Errorf("gagal mencatat item transaksi ke-%d: %w", i+1, err)
+				if res.Error != nil {
+					return fmt.Errorf("gagal update stok produk ID %d: %w", item.ProdukID, res.Error)
+				}
+				if res.RowsAffected == 0 {
+					return fmt.Errorf("stok produk ID %d tidak mencukupi atau tidak ditemukan", item.ProdukID)
+				}
 			}
 		}
 
 		return nil
 	})
+	if err != nil {
+		return nil, err
+	}
+
+	// Muat ulang relasi lengkap setelah berhasil disimpan
+	return r.GetByID(ctx, txData.TransaksiID)
 }
 
-func (r *transaksiRepository) FindAll() ([]models.Transaksi, error) {
+func (r *transaksiRepository) GetAll(ctx context.Context) ([]models.Transaksi, error) {
 	var list []models.Transaksi
-	err := r.db.
+	err := r.db.WithContext(ctx).
 		Preload("User").
 		Preload("Pelanggan").
-		Preload("DetailTransaksi.Produk").
+		Preload("Details").
 		Order("transaksi_id DESC").
 		Find(&list).Error
 	return list, err
 }
 
-func (r *transaksiRepository) FindByID(id int) (*models.Transaksi, error) {
+func (r *transaksiRepository) GetByID(ctx context.Context, id int) (*models.Transaksi, error) {
 	var trx models.Transaksi
-	err := r.db.
+	err := r.db.WithContext(ctx).
 		Preload("User").
 		Preload("Pelanggan").
-		Preload("DetailTransaksi.Produk").
+		Preload("Details").
 		First(&trx, "transaksi_id = ?", id).Error
 	if err != nil {
 		return nil, err
@@ -81,15 +81,33 @@ func (r *transaksiRepository) FindByID(id int) (*models.Transaksi, error) {
 	return &trx, nil
 }
 
-func (r *transaksiRepository) FindByNoFaktur(noFaktur string) (*models.Transaksi, error) {
-	var trx models.Transaksi
-	err := r.db.
-		Preload("User").
-		Preload("Pelanggan").
-		Preload("DetailTransaksi.Produk").
-		First(&trx, "nomor_faktur = ?", noFaktur).Error
-	if err != nil {
-		return nil, err
+func (r *transaksiRepository) UpdateStatus(ctx context.Context, id int, status string) error {
+	res := r.db.WithContext(ctx).
+		Model(&models.Transaksi{}).
+		Where("transaksi_id = ?", id).
+		Update("status_transaksi", status)
+	if res.Error != nil {
+		return res.Error
 	}
-	return &trx, nil
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}
+
+func (r *transaksiRepository) Delete(ctx context.Context, id int) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// Hapus detail transaksi terkait terlebih dahulu
+		if err := tx.Where("transaksi_id = ?", id).Delete(&models.DetailPenjualan{}).Error; err != nil {
+			return err
+		}
+		res := tx.Where("transaksi_id = ?", id).Delete(&models.Transaksi{})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		return nil
+	})
 }
