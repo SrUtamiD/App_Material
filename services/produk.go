@@ -2,106 +2,51 @@ package services
 
 import (
 	"errors"
-	"strings"
-
 	"pos_material/models"
 	"pos_material/repositories"
 )
 
-type ProdukService interface {
-	GetAllProduk(search string, kategoriID *int) ([]models.Produk, error)
-	GetProdukByID(id int) (*models.Produk, error)
-	GetProdukByBarcode(barcode string) (*models.Produk, error)
-	CreateProduk(p *models.Produk) error
-	UpdateProduk(id int, p *models.Produk) error
-	DeleteProduk(id int) error
-	GetProductStats() (map[string]int64, error)
+type ProdukService struct {
+	repo *repositories.ProdukRepository
 }
 
-type produkService struct {
-	repo repositories.ProdukRepository
+func NewProdukService(repo *repositories.ProdukRepository) *ProdukService {
+	return &ProdukService{repo: repo}
 }
 
-func NewProdukService(repo repositories.ProdukRepository) ProdukService {
-	return &produkService{repo: repo}
+// Mengambil seluruh data produk
+func (s *ProdukService) GetAllProduk(produks *[]models.Produk) error {
+	return s.repo.FindAll(produks)
 }
 
-func (s *produkService) GetAllProduk(search string, kategoriID *int) ([]models.Produk, error) {
-	return s.repo.FindAll(search, kategoriID)
+// Menambahkan produk baru (Create)
+func (s *ProdukService) CreateProduk(produk *models.Produk) error {
+	return s.repo.Create(produk)
 }
 
-func (s *produkService) GetProdukByID(id int) (*models.Produk, error) {
-	return s.repo.FindByID(id)
-}
-
-func (s *produkService) GetProdukByBarcode(barcode string) (*models.Produk, error) {
-	barcode = strings.TrimSpace(barcode)
-	if barcode == "" {
-		return nil, errors.New("barcode tidak boleh kosong")
-	}
-	return s.repo.FindByBarcode(barcode)
-}
-
-func (s *produkService) CreateProduk(p *models.Produk) error {
-	p.NamaProduk = strings.TrimSpace(p.NamaProduk)
-	if p.NamaProduk == "" {
-		return errors.New("nama produk wajib diisi")
-	}
-	if p.Satuan == "" {
-		return errors.New("satuan produk wajib diisi")
-	}
-	if p.HargaJual < 0 {
-		return errors.New("harga jual tidak boleh negatif")
-	}
-	if p.Stok < 0 {
-		p.Stok = 0
-	}
-	return s.repo.Create(p)
-}
-
-func (s *produkService) UpdateProduk(id int, p *models.Produk) error {
-	existing, err := s.repo.FindByID(id)
-	if err != nil {
-		return err
+// Memperbarui data produk (Update / Edit)
+func (s *ProdukService) UpdateProduk(id int, input *models.Produk) error {
+	var produk models.Produk
+	if err := s.repo.FindByID(id, &produk); err != nil {
+		return errors.New("produk tidak ditemukan")
 	}
 
-	p.NamaProduk = strings.TrimSpace(p.NamaProduk)
-	if p.NamaProduk == "" {
-		return errors.New("nama produk wajib diisi")
-	}
+	// Perbarui atribut produk sesuai data baru
+	produk.Barcode = input.Barcode
+	produk.KategoriID = input.KategoriID
+	produk.NamaProduk = input.NamaProduk
+	produk.Satuan = input.Satuan
+	produk.HargaJual = input.HargaJual
+	produk.Stok = input.Stok
 
-	existing.NamaProduk = p.NamaProduk
-	existing.KategoriID = p.KategoriID
-	existing.Barcode = p.Barcode
-	existing.Satuan = p.Satuan
-	existing.HargaJual = p.HargaJual
-	existing.Stok = p.Stok
-	existing.GambarURL = p.GambarURL
-
-	return s.repo.Update(existing)
+	return s.repo.Update(&produk)
 }
 
-func (s *produkService) DeleteProduk(id int) error {
+// Menghapus data produk (Delete)
+func (s *ProdukService) DeleteProduk(id int) error {
+	var produk models.Produk
+	if err := s.repo.FindByID(id, &produk); err != nil {
+		return errors.New("produk tidak ditemukan")
+	}
 	return s.repo.Delete(id)
-}
-
-func (s *produkService) GetProductStats() (map[string]int64, error) {
-	total, err := s.repo.CountTotal()
-	if err != nil {
-		return nil, err
-	}
-	inStock, err := s.repo.CountInStock()
-	if err != nil {
-		return nil, err
-	}
-	lowStock, err := s.repo.CountLowStock(25)
-	if err != nil {
-		return nil, err
-	}
-
-	return map[string]int64{
-		"total_produk":  total,
-		"stok_tersedia": inStock,
-		"stok_rendah":   lowStock,
-	}, nil
 }
