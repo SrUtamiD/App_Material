@@ -7,6 +7,7 @@ import (
 	"pos_material/config"
 	"pos_material/database"
 	"pos_material/handler"
+	"pos_material/middleware"
 	"pos_material/repositories"
 	"pos_material/services"
 
@@ -61,35 +62,42 @@ func main() {
 		c.HTML(http.StatusOK, "transaksi.html", nil)
 	})
 
-	// 5. Daftarkan Endpoint API Backend
+	// 5. Daftarkan Endpoint API Backend (Publik)
 	r.POST("/api/login", userHandler.ApiLogin)
 	r.POST("/api/register", userHandler.ApiRegister)
-	r.GET("/api/users", userHandler.ApiGetUsers)
-	r.PUT("/api/users/:id", userHandler.ApiUpdateUser)
-	r.DELETE("/api/users/:id", userHandler.ApiDeleteUser)
 
+	// Endpoint API Backend (Terproteksi JWT)
 	api := r.Group("/api")
+	api.Use(middleware.JWTAuthMiddleware())
 	{
-		// Endpoint API User / Session
 		api.GET("/current-user", userHandler.ApiCurrentUser)
 
-		// Endpoint API Produk
+		// Produk
 		api.GET("/produk", prodHandler.ApiGetProduk)
 		api.POST("/produk", prodHandler.ApiCreateProduk)
 		api.PUT("/produk/:id", prodHandler.ApiUpdateProduk)
 		api.DELETE("/produk/:id", prodHandler.ApiDeleteProduk)
 
-		// Endpoint API Transaksi
+		// Transaksi
 		api.GET("/transaksi", trxHandler.GetAll)
 		api.GET("/transaksi/:id", trxHandler.GetByID)
 		api.POST("/transaksi", trxHandler.Create)
 		api.PATCH("/transaksi/:id/status", trxHandler.UpdateStatus)
 		api.DELETE("/transaksi/:id", trxHandler.Delete)
 
-		// Endpoint API Detail Penjualan
+		// Detail Penjualan
 		api.GET("/detail-penjualan", detailHandler.ApiGetDetailPenjualan)
 		api.GET("/detail-penjualan/:id", detailHandler.ApiGetDetailPenjualanByID)
 		api.DELETE("/detail-penjualan/:id", detailHandler.ApiDeleteDetailPenjualan)
+
+		// Manajemen User (khusus admin)
+		usersAPI := api.Group("/users")
+		usersAPI.Use(middleware.RequireRole("admin"))
+		{
+			usersAPI.GET("", userHandler.ApiGetUsers)
+			usersAPI.PUT("/:id", userHandler.ApiUpdateUser)
+			usersAPI.DELETE("/:id", userHandler.ApiDeleteUser)
+		}
 	}
 
 	// 6. Jalankan Server di port yang dikonfigurasi

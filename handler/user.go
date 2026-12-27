@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"pos_material/models"
 	"pos_material/services"
+	"pos_material/utils"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -39,47 +40,29 @@ func (h *UserHandler) ApiGetUsers(c *gin.Context) {
 }
 
 func (h *UserHandler) ApiCurrentUser(c *gin.Context) {
+	uid, _ := c.Get("user_id")
+	uname, _ := c.Get("username")
+	role, _ := c.Get("role")
+
 	var users []models.User
 	if err := h.service.GetAllUsers(&users); err == nil {
-		// 1. Cek cookie user_id jika ada
-		if uidStr, err := c.Cookie("user_id"); err == nil && uidStr != "" {
-			if uid, err := strconv.Atoi(uidStr); err == nil {
-				for _, u := range users {
-					if u.UserID == uid {
-						c.JSON(http.StatusOK, gin.H{
-							"user_id":      u.UserID,
-							"username":     u.Username,
-							"nama_lengkap": u.NamaLengkap,
-							"role":         u.Role,
-						})
-						return
-					}
-				}
-			}
-		}
-
-		// 2. Cek cookie username jika ada
-		if uname, err := c.Cookie("username"); err == nil && uname != "" {
-			for _, u := range users {
-				if u.Username == uname {
-					c.JSON(http.StatusOK, gin.H{
-						"user_id":      u.UserID,
-						"username":     u.Username,
-						"nama_lengkap": u.NamaLengkap,
-						"role":         u.Role,
-					})
-					return
-				}
+		for _, u := range users {
+			if u.UserID == uid {
+				c.JSON(http.StatusOK, gin.H{
+					"user_id":      u.UserID,
+					"username":     u.Username,
+					"nama_lengkap": u.NamaLengkap,
+					"role":         u.Role,
+				})
+				return
 			}
 		}
 	}
 
-	// 3. Fallback default agar UI tidak error saat belum ada cookie
 	c.JSON(http.StatusOK, gin.H{
-		"user_id":      0,
-		"username":     "admin",
-		"nama_lengkap": "Admin",
-		"role":         "admin",
+		"user_id":  uid,
+		"username": uname,
+		"role":     role,
 	})
 }
 
@@ -100,12 +83,18 @@ func (h *UserHandler) ApiLogin(c *gin.Context) {
 		return
 	}
 
-	// Simpan cookie sederhana agar /api/current-user mengenali user yang login
-	c.SetCookie("user_id", strconv.Itoa(user.UserID), 86400, "/", "", false, false)
-	c.SetCookie("username", user.Username, 86400, "/", "", false, false)
+	token, err := utils.GenerateToken(user.UserID, user.Username, user.Role)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal membuat token JWT"})
+		return
+	}
+
+	// HttpOnly cookie agar browser otomatis mengirim token untuk GET /api/current-user
+	c.SetCookie("auth_token", token, 86400, "/", "", false, true)
 
 	c.JSON(http.StatusOK, gin.H{
 		"message":      "Login berhasil",
+		"token":        token,
 		"user_id":      user.UserID,
 		"username":     user.Username,
 		"nama_lengkap": user.NamaLengkap,
